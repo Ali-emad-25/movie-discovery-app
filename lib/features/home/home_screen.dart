@@ -13,8 +13,10 @@ import 'package:movie_discovery_app/features/discover/presentation/view_models/d
 import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_state.dart';
 import 'package:movie_discovery_app/features/discover/presentation/views/discover_tab.dart';
 import 'package:movie_discovery_app/features/home/home_tab/presentation/views/home_tab.dart';
+import 'package:movie_discovery_app/features/library/presentation/views/library_tab.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_state.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 import 'package:movie_discovery_app/features/profile/presentation/views/profile_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -59,10 +61,7 @@ class HomeScreenState extends State<HomeScreen> {
   late final List<Widget> _screens = [
     const HomeTab(),
     const DiscoverTab(),
-    const _PlaceholderScreen(
-      title: 'nav.library',
-      icon: Icons.video_library_outlined,
-    ),
+    const LibraryTab(),
     const ProfileTab(),
   ];
 
@@ -187,6 +186,10 @@ class HomeScreenState extends State<HomeScreen> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _currentIndex,
           onDestinationSelected: (index) {
+            if (index == 3 && _currentIndex != 3) {
+              context.read<ProfileCubit>().refreshLibraryCounts();
+            }
+
             setState(() {
               _currentIndex = index;
             });
@@ -214,29 +217,6 @@ class HomeScreenState extends State<HomeScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _PlaceholderScreen extends StatelessWidget {
-  final String title;
-  final IconData icon;
-
-  const _PlaceholderScreen({required this.title, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 50.sp, color: theme.colorScheme.primary),
-          SizedBox(height: 12.h),
-          Text(title.tr(), style: theme.textTheme.titleMedium),
-        ],
       ),
     );
   }

@@ -35,13 +35,12 @@ class TopRatedSection extends StatelessWidget {
         ),
         SizedBox(height: 8.h),
         ...displayMovies.map(
-          (m) => TopRatedCard(
-            movie: m,
-            onTap: () => onMovieTap?.call(m),
+          (m) => Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+            child: TopRatedCard(movie: m, onTap: () => onMovieTap?.call(m)),
           ),
         ),
       ],
     );
   }
 }
-

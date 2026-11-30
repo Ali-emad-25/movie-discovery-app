@@ -181,8 +181,12 @@
     "no_similar": "No similar movies found",
     "added_to_watchlist": "Added to your Watchlist",
     "removed_from_watchlist": "Removed from Watchlist",
-    "marked_watched": "Marked as Watched",
-    "unmarked_watched": "Removed from Watched"
+    "added_to_history": "Marked as Watched",
+    "removed_from_history": "Removed from History",
+    "rating_added": "Thanks for rating!",
+    "rating_removed": "Rating removed",
+    "added_to_favorites": "Added to Favorites",
+    "removed_from_favorites": "Removed from Favorites"
   },
   "discover": {
     "tabs": {
@@ -211,5 +215,59 @@
     "reminder_cancelled": "Reminder cancelled",
     "reminder_title": "Out Today!",
     "reminder_body": "The release you were waiting for is out today. Tap to view details!"
+  },
+  "library": {
+    "added_to_favorites": "Added to favorites",
+    "removed_from_favorites": "Removed from favorites",
+    "favorite_load_error": "Couldn't load favorites. Please try again.",
+    "favorite_action_error": "Something went wrong. Please try again.",
+    "watchlist": "Watchlist",
+    "history": "History",
+    "favorites": "Favorites",
+    "all": "All",
+    "movies": "Movies",
+    "tv_shows": "TV Shows",
+    "local_db": "Local DB",
+    "empty": {
+      "watchlist": {
+        "title": "Your watchlist is empty",
+        "message": "Movies and TV shows you want to watch will appear here.",
+        "movies": {
+          "title": "No movies in your watchlist",
+          "message": "You haven't added any movies to your watchlist yet."
+        },
+        "tvShows": {
+          "title": "No TV shows in your watchlist",
+          "message": "You haven't added any TV shows to your watchlist yet."
+        }
+      },
+      "history": {
+        "title": "Your history is empty",
+        "message": "Movies and TV shows you watch will appear here.",
+        "movies": {
+          "title": "No movies in your history",
+          "message": "You haven't watched any movies yet."
+        },
+        "tvShows": {
+          "title": "No TV shows in your history",
+          "message": "You haven't watched any TV shows yet."
+        }
+      },
+      "favorites": {
+        "title": "Your favorites are empty",
+        "message": "Movies and TV shows you love will appear here.",
+        "movies": {
+          "title": "No movies in your favorites",
+          "message": "You haven't added any movies to your favorites yet."
+        },
+        "tvShows": {
+          "title": "No TV shows in your favorites",
+          "message": "You haven't added any TV shows to your favorites yet."
+        }
+      }
+    },
+    "load_error": "Couldn't load your library. Please try again.",
+    "guest_title": "Your Library Awaits You",
+    "guest_message": "Sign in an account to save your favorite movies and shows, and keep track of what you watch."
   }
 }
