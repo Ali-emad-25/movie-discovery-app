@@ -1,63 +1,102 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
+import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/utils/genre_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_state.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 
-class TopRatedCard extends StatefulWidget {
+class TopRatedCard extends StatelessWidget {
   final Movie movie;
   final VoidCallback? onTap;
+  final String? localPosterPath;
 
-  const TopRatedCard({super.key, required this.movie, this.onTap});
+  const TopRatedCard({
+    super.key,
+    required this.movie,
+    this.onTap,
+    this.localPosterPath,
+  });
 
-  @override
-  State<TopRatedCard> createState() => _TopRatedCardState();
-}
+  Future<void> _toggleFavorite(BuildContext context) async {
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
 
-class _TopRatedCardState extends State<TopRatedCard> {
-  bool _isFavorite = false;
+    if (!context.mounted) return;
 
-  void _toggleFavorite() {
-    setState(() {
-      _isFavorite = !_isFavorite;
-    });
-    Fluttertoast.showToast(
-      msg: _isFavorite
-          ? 'home.added_to_watchlist'.tr()
-          : 'home.removed_from_watchlist'.tr(),
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
-    );
+    if (result != null) {
+      if (result == true) {
+        await context.read<ProfileCubit>().logout();
+      }
+      return;
+    }
+
+    final cubit = context.read<LibraryCubit>();
+
+    // Make sure favorites are loaded before changing anything.
+    if (!cubit.state.favoritesLoaded) {
+      await cubit.loadFavorites();
+    }
+
+    if (!context.mounted) return;
+
+    if (!cubit.state.favoritesLoaded) {
+      AppToast.error(context, message: 'library.favorite_load_error'.tr());
+      return;
+    }
+
+    final wasFavorite = cubit.state.isFavorite(movie.id, movie.mediaType);
+
+    final success = await cubit.toggleFavorite(movie);
+
+    if (!context.mounted) return;
+
+    if (success) {
+      if (wasFavorite) {
+        AppToast.error(context, message: 'library.removed_from_favorites'.tr());
+      } else {
+        AppToast.success(context, message: 'library.added_to_favorites'.tr());
+      }
+    } else {
+      AppToast.error(context, message: 'library.favorite_action_error'.tr());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final cardColor = isDark ? const Color(0xFF171B26) : Colors.white;
+
     final borderColor = isDark
         ? const Color(0xFF262A35)
         : const Color(0xFFE2E8F0);
+
     final textColor = isDark
         ? AppColors.textDarkColor
         : AppColors.textLightColor;
+
     final secondaryTextColor = isDark
         ? AppColors.secondaryTextDarkColor
         : AppColors.secondaryTextLightColor;
+
     final lang = context.locale.languageCode;
+
     final genre = GenreHelper.getGenreNames(
-      widget.movie.genreIds,
+      movie.genreIds,
       languageCode: lang,
       limit: 2,
     );
 
     return GestureDetector(
-      onTap: widget.onTap,
+      onTap: onTap,
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
         padding: EdgeInsets.all(12.r),
         decoration: BoxDecoration(
           color: cardColor,
@@ -84,15 +123,7 @@ class _TopRatedCardState extends State<TopRatedCard> {
                     : const Color(0xFFE2E8F0),
               ),
               clipBehavior: Clip.antiAlias,
-              child:
-                  widget.movie.posterPath != null &&
-                      widget.movie.posterPath!.isNotEmpty
-                  ? Image.network(
-                      widget.movie.posterUrl,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => _placeholder(),
-                    )
-                  : _placeholder(),
+              child: _buildPoster(),
             ),
 
             SizedBox(width: 14.w),
@@ -103,9 +134,9 @@ class _TopRatedCardState extends State<TopRatedCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Title + More options
+                  // Title
                   Text(
-                    widget.movie.title,
+                    movie.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -120,11 +151,8 @@ class _TopRatedCardState extends State<TopRatedCard> {
                   // Type • Year • Genre
                   Text(
                     [
-                      widget.movie.isTvShow
-                          ? 'home.tv_show'.tr()
-                          : 'home.movie'.tr(),
-                      if (widget.movie.releaseYear.isNotEmpty)
-                        widget.movie.releaseYear,
+                      movie.isTvShow ? 'home.tv_show'.tr() : 'home.movie'.tr(),
+                      if (movie.releaseYear.isNotEmpty) movie.releaseYear,
                       if (genre.isNotEmpty) genre,
                     ].join(' • '),
                     maxLines: 1,
@@ -147,7 +175,7 @@ class _TopRatedCardState extends State<TopRatedCard> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        widget.movie.ratingFormatted,
+                        movie.ratingFormatted,
                         style: TextStyle(
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w700,
@@ -159,7 +187,7 @@ class _TopRatedCardState extends State<TopRatedCard> {
 
                   SizedBox(height: 5.h),
 
-                  // Badge + Heart
+                  // Badge + Favorite
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -175,7 +203,7 @@ class _TopRatedCardState extends State<TopRatedCard> {
                           borderRadius: BorderRadius.circular(9999.r),
                         ),
                         child: Text(
-                          widget.movie.isTvShow
+                          movie.isTvShow
                               ? 'home.tv_show'.tr()
                               : 'home.movie'.tr(),
                           style: TextStyle(
@@ -188,28 +216,44 @@ class _TopRatedCardState extends State<TopRatedCard> {
                         ),
                       ),
 
-                      GestureDetector(
-                        onTap: _toggleFavorite,
-                        child: Container(
-                          margin: EdgeInsets.only(right: 5, bottom: 5),
-                          width: 40.r,
-                          height: 40.r,
-                          decoration: BoxDecoration(
-                            color: isDark
-                                ? const Color(0xFF262A35)
-                                : const Color(0xFFF1F5F9),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            _isFavorite
-                                ? Icons.favorite_rounded
-                                : Icons.favorite_border_rounded,
-                            size: 20.sp,
-                            color: _isFavorite
-                                ? const Color(0xFFFF383C)
-                                : secondaryTextColor,
-                          ),
-                        ),
+                      // Favorite button
+                      BlocBuilder<LibraryCubit, LibraryState>(
+                        buildWhen: (previous, current) =>
+                            previous.favoriteIds != current.favoriteIds ||
+                            previous.favoritesLoaded != current.favoritesLoaded,
+                        builder: (context, state) {
+                          final isFavorite = state.isFavorite(
+                            movie.id,
+                            movie.mediaType,
+                          );
+
+                          return GestureDetector(
+                            onTap: () => _toggleFavorite(context),
+                            child: Container(
+                              margin: const EdgeInsets.only(
+                                right: 5,
+                                bottom: 5,
+                              ),
+                              width: 40.r,
+                              height: 40.r,
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFF262A35)
+                                    : const Color(0xFFF1F5F9),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                isFavorite
+                                    ? Icons.favorite_rounded
+                                    : Icons.favorite_border_rounded,
+                                size: 20.sp,
+                                color: isFavorite
+                                    ? const Color(0xFFFF383C)
+                                    : secondaryTextColor,
+                              ),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -220,6 +264,34 @@ class _TopRatedCardState extends State<TopRatedCard> {
         ),
       ),
     );
+  }
+
+  Widget _buildPoster() {
+    // Local image
+    if (localPosterPath != null &&
+        localPosterPath!.isNotEmpty &&
+        File(localPosterPath!).existsSync()) {
+      return Image.file(
+        File(localPosterPath!),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _buildNetworkPoster(),
+      );
+    }
+
+    // Network fallback
+    return _buildNetworkPoster();
+  }
+
+  Widget _buildNetworkPoster() {
+    if (movie.posterPath != null && movie.posterPath!.isNotEmpty) {
+      return Image.network(
+        movie.posterUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _placeholder(),
+      );
+    }
+
+    return _placeholder();
   }
 
   Widget _placeholder() {

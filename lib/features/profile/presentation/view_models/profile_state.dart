@@ -1,6 +1,5 @@
-
-
 import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
+import 'package:movie_discovery_app/features/library/domain/entities/library_item.dart';
 
 sealed class ProfileState {
   const ProfileState();
@@ -17,12 +16,19 @@ final class ProfileLoading extends ProfileState {
 final class ProfileSuccess extends ProfileState {
   final User user;
   final bool isLoggingOut;
-  const ProfileSuccess(this.user, {this.isLoggingOut = false});
+  final Map<LibraryCategory, int> libraryCounts;
+
+  const ProfileSuccess(
+    this.user, {
+    this.isLoggingOut = false,
+    this.libraryCounts = const {},
+  });
 }
 
 final class ProfileFailure extends ProfileState {
   final String message;
   final User? user;
+
   const ProfileFailure(this.message, {this.user});
 }
 

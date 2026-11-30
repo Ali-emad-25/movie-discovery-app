@@ -9,13 +9,16 @@ import 'package:movie_discovery_app/core/services/notification_service.dart';
 import 'package:movie_discovery_app/core/utils/app_theme.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
+import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/forgot_password_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/login_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/register_screen.dart';
 import 'package:movie_discovery_app/features/home/home_screen.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/views/movie_details_screen.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/views/notifications_screen.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 import 'package:movie_discovery_app/features/profile/presentation/views/profile_tab.dart';
 import 'package:movie_discovery_app/features/search/presentation/views/search_screen.dart';
 import 'package:movie_discovery_app/features/splash/presentation/views/splash_screen.dart';
@@ -89,72 +92,102 @@ class _MyAppState extends State<MyApp> {
         return MultiBlocProvider(
           providers: [
             BlocProvider(create: (_) => getIt<AuthCubit>()),
+
             BlocProvider(
               create: (_) => getIt<NotificationsCubit>()..loadReminders(),
             ),
+
+            BlocProvider(create: (_) => getIt<LibraryCubit>()),
+
+            BlocProvider(create: (_) => getIt<ProfileCubit>()),
+
             BlocProvider.value(value: widget.settingsCubit),
           ],
-          child: BlocConsumer<SettingsCubit, SettingsState>(
-            buildWhen: (previous, current) =>
-                previous.settings != current.settings,
-            listener: (context, state) {
-              final locale = Locale(state.settings.languageCode);
+          child: BlocListener<AuthCubit, AuthState>(
+            listener: (context, authState) {
+              final libraryCubit = context.read<LibraryCubit>();
+              final profileCubit = context.read<ProfileCubit>();
 
-              if (context.locale != locale) {
-                context.setLocale(locale);
+              if (authState is AuthSuccess) {
+                profileCubit.loadProfile();
+
+                libraryCubit.onUserChanged(
+                  userId: authState.user.isGuest ? null : authState.user.id,
+                );
+              } else if (authState is AuthLoginSuccess) {
+                profileCubit.loadProfile();
+
+                libraryCubit.onUserChanged(
+                  userId: authState.user.isGuest ? null : authState.user.id,
+                );
+              } else if (authState is AuthInitial) {
+                libraryCubit.onUserChanged(userId: null);
               }
             },
-            builder: (context, state) {
-              return MaterialApp(
-                navigatorKey: navigatorKey,
-                debugShowCheckedModeBanner: false,
+            child: BlocConsumer<SettingsCubit, SettingsState>(
+              buildWhen: (previous, current) =>
+                  previous.settings != current.settings,
+              listener: (context, state) {
+                final locale = Locale(state.settings.languageCode);
 
-                // Localization
-                localizationsDelegates: context.localizationDelegates,
-                supportedLocales: context.supportedLocales,
-                locale: context.locale,
+                if (context.locale != locale) {
+                  context.setLocale(locale);
+                }
+              },
+              builder: (context, state) {
+                return MaterialApp(
+                  navigatorKey: navigatorKey,
+                  debugShowCheckedModeBanner: false,
 
-                // Theme
-                theme: AppTheme.lightTheme,
-                darkTheme: AppTheme.darkTheme,
-                themeMode: state.settings.isDark
-                    ? ThemeMode.dark
-                    : ThemeMode.light,
+                  // Localization
+                  localizationsDelegates: context.localizationDelegates,
+                  supportedLocales: context.supportedLocales,
+                  locale: context.locale,
 
-                // Routes
-                initialRoute: AppRoutes.splashScreenRouteName,
-                routes: {
-                  AppRoutes.splashScreenRouteName: (context) =>
-                      const SplashScreen(),
+                  // Theme
+                  theme: AppTheme.lightTheme,
+                  darkTheme: AppTheme.darkTheme,
+                  themeMode: state.settings.isDark
+                      ? ThemeMode.dark
+                      : ThemeMode.light,
 
-                  AppRoutes.loginScreenRouteName: (context) =>
-                      const LoginScreen(),
+                  // Routes
+                  initialRoute: AppRoutes.splashScreenRouteName,
+                  routes: {
+                    AppRoutes.splashScreenRouteName: (context) =>
+                        const SplashScreen(),
 
-                  AppRoutes.registerScreenRouteName: (context) =>
-                      const RegisterScreen(),
+                    AppRoutes.loginScreenRouteName: (context) =>
+                        const LoginScreen(),
 
-                  AppRoutes.forgotPasswordScreenRouteName: (context) =>
-                      const ForgotPasswordScreen(),
+                    AppRoutes.registerScreenRouteName: (context) =>
+                        const RegisterScreen(),
 
-                  AppRoutes.homeScreenRouteName: (context) =>
-                      const HomeScreen(),
+                    AppRoutes.forgotPasswordScreenRouteName: (context) =>
+                        const ForgotPasswordScreen(),
 
-                  AppRoutes.profileScreenRouteName: (context) =>
-                      const ProfileTab(),
+                    AppRoutes.homeScreenRouteName: (context) =>
+                        const HomeScreen(),
 
-                  AppRoutes.notificationsRouteName: (context) =>
-                      const NotificationsScreen(),
+                    AppRoutes.profileScreenRouteName: (context) =>
+                        const ProfileTab(),
 
-                  AppRoutes.searchRouteName: (context) => const SearchScreen(),
+                    AppRoutes.notificationsRouteName: (context) =>
+                        const NotificationsScreen(),
 
-                  AppRoutes.movieDetailsRouteName: (context) {
-                    final args = ModalRoute.of(context)?.settings.arguments;
-                    final movieId = args is int ? args : 0;
-                    return MovieDetailsScreen(movieId: movieId);
+                    AppRoutes.searchRouteName: (context) =>
+                        const SearchScreen(),
+
+                    AppRoutes.movieDetailsRouteName: (context) {
+                      final args = ModalRoute.of(context)?.settings.arguments;
+                      final movieId = args is int ? args : 0;
+
+                      return MovieDetailsScreen(movieId: movieId);
+                    },
                   },
-                },
-              );
-            },
+                );
+              },
+            ),
           ),
         );
       },

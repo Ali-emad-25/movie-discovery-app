@@ -1,16 +1,22 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
+import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_toast.dart';
+import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_state.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 
 class MovieDetailsActionButtons extends StatefulWidget {
-  final bool initialIsWatchlist;
+  final Movie movie;
   final ValueChanged<bool>? onWatchlistChanged;
 
   const MovieDetailsActionButtons({
     super.key,
-    this.initialIsWatchlist = false,
+    required this.movie,
     this.onWatchlistChanged,
   });
 
@@ -20,196 +26,289 @@ class MovieDetailsActionButtons extends StatefulWidget {
 }
 
 class _MovieDetailsActionButtonsState extends State<MovieDetailsActionButtons> {
-  late bool _isWatchlist;
-  bool _isWatched = false;
   bool _isRated = false;
 
-  @override
-  void initState() {
-    super.initState();
-    _isWatchlist = widget.initialIsWatchlist;
+  void _showSuccessToast(String message) {
+    AppToast.success(context, message: message);
   }
 
-  void _toggleWatchlist() {
-    setState(() {
-      _isWatchlist = !_isWatchlist;
-    });
-    widget.onWatchlistChanged?.call(_isWatchlist);
-    Fluttertoast.showToast(
-      msg: _isWatchlist
-          ? 'movie_details.added_to_watchlist'.tr()
-          : 'movie_details.removed_from_watchlist'.tr(),
-      toastLength: Toast.LENGTH_SHORT,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
+  void _showRemoveToast(String message) {
+    AppToast.show(context, message: message, type: ToastType.error);
+  }
+
+  void _showErrorToast(String message) {
+    AppToast.error(context, message: message);
+  }
+
+  // Toggle Watchlist
+  Future<void> _toggleBookmark(BuildContext context) async {
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
+
+    if (!context.mounted) return;
+
+    if (result != null) {
+      if (result == true) {
+        await context.read<ProfileCubit>().logout();
+      }
+      return;
+    }
+
+    final cubit = context.read<LibraryCubit>();
+
+    if (!cubit.state.watchlistLoaded) {
+      await cubit.loadWatchlist();
+    }
+
+    if (!context.mounted) return;
+
+    if (!cubit.state.watchlistLoaded) {
+      _showErrorToast('library.favorite_load_error'.tr());
+      return;
+    }
+
+    final wasInWatchlist = cubit.state.isInWatchlist(
+      widget.movie.id,
+      widget.movie.mediaType,
     );
+
+    final success = await cubit.toggleWatchlist(widget.movie);
+
+    if (!context.mounted) return;
+
+    if (success) {
+      widget.onWatchlistChanged?.call(!wasInWatchlist);
+
+      if (wasInWatchlist) {
+        _showRemoveToast('movie_details.removed_from_watchlist'.tr());
+      } else {
+        _showSuccessToast('movie_details.added_to_watchlist'.tr());
+      }
+    } else {
+      _showErrorToast('library.favorite_action_error'.tr());
+    }
   }
 
-  void _toggleWatched() {
-    setState(() {
-      _isWatched = !_isWatched;
-    });
-    Fluttertoast.showToast(
-      msg: _isWatched
-          ? 'movie_details.marked_watched'.tr()
-          : 'movie_details.unmarked_watched'.tr(),
-      toastLength: Toast.LENGTH_SHORT,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
+  // Toggle History
+  Future<void> _toggleWatched(BuildContext context) async {
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
+
+    if (!context.mounted) return;
+
+    if (result != null) {
+      if (result == true) {
+        await context.read<ProfileCubit>().logout();
+      }
+      return;
+    }
+
+    final cubit = context.read<LibraryCubit>();
+
+    if (!cubit.state.historyLoaded) {
+      await cubit.loadHistory();
+    }
+
+    if (!context.mounted) return;
+
+    if (!cubit.state.historyLoaded) {
+      _showErrorToast('library.history_load_error'.tr());
+      return;
+    }
+
+    final wasWatched = cubit.state.isInHistory(
+      widget.movie.id,
+      widget.movie.mediaType,
     );
+
+    final success = await cubit.toggleHistory(widget.movie);
+
+    if (!context.mounted) return;
+
+    if (success) {
+      if (wasWatched) {
+        _showRemoveToast('movie_details.removed_from_history'.tr());
+      } else {
+        _showSuccessToast('movie_details.added_to_history'.tr());
+      }
+    } else {
+      _showErrorToast('library.history_action_error'.tr());
+    }
   }
 
-  void _rateMovie() {
+  Future<void> _rateMovie() async {
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
+
+    if (!mounted) return;
+
+    if (result != null) {
+      if (result == true) {
+        await context.read<ProfileCubit>().logout();
+      }
+      return;
+    }
+
     setState(() {
       _isRated = !_isRated;
     });
-    Fluttertoast.showToast(
-      msg: _isRated
-          ? (context.locale.languageCode == 'ar'
-              ? 'شكراً لتقييمك!'
-              : 'Thanks for rating!')
-          : (context.locale.languageCode == 'ar'
-              ? 'تم إلغاء التقييم'
-              : 'Rating removed'),
-      toastLength: Toast.LENGTH_SHORT,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
-    );
+
+    if (_isRated) {
+      _showSuccessToast('movie_details.rating_added'.tr());
+    } else {
+      _showRemoveToast('movie_details.rating_removed'.tr());
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final buttonBg = isDark ? const Color(0xFF171B26) : Colors.white;
-    final borderColor =
-        isDark ? const Color(0xFF2A2F42) : const Color(0xFFCBD5E1);
+
+    final borderColor = isDark
+        ? const Color(0xFF2A2F42)
+        : const Color(0xFFCBD5E1);
+
     final textColor = isDark ? Colors.white : AppColors.textLightColor;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Row(
-        children: [
-          // Watchlist CTA Button (Flex 3)
-          Expanded(
-            flex: 3,
-            child: GestureDetector(
-              onTap: _toggleWatchlist,
-              child: Container(
-                height: 46.h,
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor,
-                  borderRadius: BorderRadius.circular(9999.r),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primaryColor.withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      _isWatchlist ? Icons.check_rounded : Icons.add_rounded,
-                      color: Colors.white,
-                      size: 18.sp,
-                    ),
-                    SizedBox(width: 6.w),
-                    Flexible(
-                      child: Text(
-                        _isWatchlist
-                            ? 'movie_details.in_watchlist'.tr()
-                            : 'movie_details.add_to_watchlist'.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+    return BlocBuilder<LibraryCubit, LibraryState>(
+      builder: (context, state) {
+        final isWatchlist = state.isInWatchlist(
+          widget.movie.id,
+          widget.movie.mediaType,
+        );
+
+        final isWatched = state.isInHistory(
+          widget.movie.id,
+          widget.movie.mediaType,
+        );
+
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Row(
+            children: [
+              // Watchlist Button
+              Expanded(
+                flex: 3,
+                child: GestureDetector(
+                  onTap: () => _toggleBookmark(context),
+                  child: Container(
+                    height: 46.h,
+                    padding: EdgeInsets.symmetric(horizontal: 10.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryColor,
+                      borderRadius: BorderRadius.circular(9999.r),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryColor.withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          SizedBox(width: 8.w),
-
-          // Watched Button (Flex 2)
-          Expanded(
-            flex: 2,
-            child: GestureDetector(
-              onTap: _toggleWatched,
-              child: Container(
-                height: 46.h,
-                padding: EdgeInsets.symmetric(horizontal: 8.w),
-                decoration: BoxDecoration(
-                  color: _isWatched
-                      ? (isDark
-                          ? const Color(0xFF1E2230)
-                          : const Color(0xFFE2E8F0))
-                      : buttonBg,
-                  borderRadius: BorderRadius.circular(9999.r),
-                  border: Border.all(
-                    color: _isWatched ? AppColors.primaryColor : borderColor,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          isWatchlist ? Icons.check_rounded : Icons.add_rounded,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 6.w),
+                        Flexible(
+                          child: Text(
+                            isWatchlist
+                                ? 'movie_details.in_watchlist'.tr()
+                                : 'movie_details.add_to_watchlist'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.check_rounded,
-                      color: _isWatched ? AppColors.primaryColor : textColor,
-                      size: 16.sp,
-                    ),
-                    SizedBox(width: 4.w),
-                    Flexible(
-                      child: Text(
-                        'movie_details.watched'.tr(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color:
-                              _isWatched ? AppColors.primaryColor : textColor,
-                        ),
+              ),
+
+              SizedBox(width: 8.w),
+
+              // Watched Button
+              Expanded(
+                flex: 2,
+                child: GestureDetector(
+                  onTap: () => _toggleWatched(context),
+                  child: Container(
+                    height: 46.h,
+                    padding: EdgeInsets.symmetric(horizontal: 8.w),
+                    decoration: BoxDecoration(
+                      color: isWatched
+                          ? (isDark
+                                ? const Color(0xFF1E2230)
+                                : const Color(0xFFE2E8F0))
+                          : buttonBg,
+                      borderRadius: BorderRadius.circular(9999.r),
+                      border: Border.all(
+                        color: isWatched ? AppColors.primaryColor : borderColor,
                       ),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.check_rounded,
+                          color: isWatched ? AppColors.primaryColor : textColor,
+                          size: 17.sp,
+                        ),
+                        SizedBox(width: 4.w),
+                        Flexible(
+                          child: Text(
+                            'movie_details.watched'.tr(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.5.sp,
+                              fontWeight: FontWeight.w600,
+                              color: isWatched
+                                  ? AppColors.primaryColor
+                                  : textColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
 
-          SizedBox(width: 8.w),
+              SizedBox(width: 8.w),
 
-          // Rate Button
-          GestureDetector(
-            onTap: _rateMovie,
-            child: Container(
-              width: 46.r,
-              height: 46.r,
-              decoration: BoxDecoration(
-                color: buttonBg,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: _isRated ? const Color(0xFFFFC107) : borderColor,
+              // Rate Button
+              GestureDetector(
+                onTap: _rateMovie,
+                child: Container(
+                  width: 46.r,
+                  height: 46.r,
+                  decoration: BoxDecoration(
+                    color: buttonBg,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _isRated ? const Color(0xFFFFC107) : borderColor,
+                    ),
+                  ),
+                  child: Icon(
+                    _isRated ? Icons.star_rounded : Icons.star_outline_rounded,
+                    color: _isRated ? const Color(0xFFFFC107) : textColor,
+                    size: 20.sp,
+                  ),
                 ),
               ),
-              child: Icon(
-                _isRated ? Icons.star_rounded : Icons.star_outline_rounded,
-                color: _isRated ? const Color(0xFFFFC107) : textColor,
-                size: 20.sp,
-              ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

@@ -2,11 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
+import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/widgets/app_custom_app_bar.dart';
+import 'package:movie_discovery_app/core/widgets/app_toast.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_state.dart';
 import 'package:movie_discovery_app/features/movie_details/domain/entities/movie_details.dart';
+import 'package:movie_discovery_app/features/movie_details/presentation/helper/movie_details_mapper.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/view_models/movie_details_cubit.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/view_models/movie_details_state.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/widgets/content_tabs.dart';
@@ -20,23 +24,31 @@ import 'package:movie_discovery_app/features/movie_details/presentation/widgets/
 import 'package:movie_discovery_app/features/movie_details/presentation/widgets/movie_similar_section.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/widgets/movie_storyline_card.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/widgets/trailers_section.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 
 class MovieDetailsScreen extends StatelessWidget {
   final int movieId;
+  final String mediaType;
 
-  const MovieDetailsScreen({super.key, required this.movieId});
+  const MovieDetailsScreen({
+    super.key,
+    required this.movieId,
+    this.mediaType = 'movie',
+  });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<MovieDetailsCubit>(
       create: (_) => getIt<MovieDetailsCubit>()..fetchMovieDetails(movieId),
-      child: const _MovieDetailsView(),
+      child: _MovieDetailsView(mediaType: mediaType),
     );
   }
 }
 
 class _MovieDetailsView extends StatefulWidget {
-  const _MovieDetailsView();
+  final String mediaType;
+
+  const _MovieDetailsView({required this.mediaType});
 
   @override
   State<_MovieDetailsView> createState() => _MovieDetailsViewState();
@@ -44,8 +56,63 @@ class _MovieDetailsView extends StatefulWidget {
 
 class _MovieDetailsViewState extends State<_MovieDetailsView> {
   int _selectedTabIndex = 0;
-  bool _isFavorite = false;
 
+  // Toggle Favorite
+
+  Future<void> _toggleFavorite(
+    BuildContext context,
+    MovieDetails movieDetails,
+  ) async {
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
+
+    if (!context.mounted) return;
+
+    if (result != null) {
+      if (result == true) {
+        await context.read<ProfileCubit>().logout();
+      }
+      return;
+    }
+
+    final cubit = context.read<LibraryCubit>();
+
+    if (!cubit.state.favoritesLoaded) {
+      await cubit.loadFavorites();
+    }
+
+    if (!context.mounted) return;
+
+    if (!cubit.state.favoritesLoaded) {
+      AppToast.error(context, message: 'library.favorite_load_error'.tr());
+      return;
+    }
+
+    final movie = movieDetails.toMovie(mediaType: widget.mediaType);
+
+    final wasFavorite = cubit.state.isFavorite(movie.id, movie.mediaType);
+
+    final success = await cubit.toggleFavorite(movie);
+
+    if (!context.mounted) return;
+
+    if (success) {
+      if (wasFavorite) {
+        AppToast.error(
+          context,
+          message: 'movie_details.removed_from_favorites'.tr(),
+        );
+      } else {
+        AppToast.success(
+          context,
+          message: 'movie_details.added_to_favorites'.tr(),
+        );
+      }
+    } else {
+      AppToast.error(context, message: 'library.favorite_action_error'.tr());
+    }
+  }
+
+  // Play Trailer
   void _onPlayTrailer(BuildContext context, MovieDetails movie) {
     if (movie.trailerKey != null && movie.trailerKey!.isNotEmpty) {
       InAppTrailerPlayer.show(
@@ -54,37 +121,16 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
         title: '${movie.title} - Official Trailer',
       );
     } else {
-      Fluttertoast.showToast(
-        msg: 'movie_details.no_trailers'.tr(),
-        toastLength: Toast.LENGTH_SHORT,
-        backgroundColor: const Color(0xFF171B26),
-        textColor: Colors.white,
-      );
+      AppToast.error(context, message: 'movie_details.no_trailers'.tr());
     }
-  }
-
-  void _toggleFavorite() {
-    setState(() {
-      _isFavorite = !_isFavorite;
-    });
-    Fluttertoast.showToast(
-      msg: _isFavorite
-          ? (context.locale.languageCode == 'ar'
-                ? 'تمت الإضافة إلى المفضلة'
-                : 'Added to Favorites')
-          : (context.locale.languageCode == 'ar'
-                ? 'تمت الإزالة من المفضلة'
-                : 'Removed from Favorites'),
-      toastLength: Toast.LENGTH_SHORT,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final bgColor = isDark ? const Color(0xFF0F131D) : const Color(0xFFF8FAFC);
+
     final textColor = isDark
         ? AppColors.textDarkColor
         : AppColors.textLightColor;
@@ -131,15 +177,14 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
                     SizedBox(height: 16.h),
                     ElevatedButton(
                       onPressed: () {
-                        final movieId =
-                            (context
-                                    .findAncestorWidgetOfExactType<
-                                      MovieDetailsScreen
-                                    >())
-                                ?.movieId;
-                        if (movieId != null) {
+                        final screen = context
+                            .findAncestorWidgetOfExactType<
+                              MovieDetailsScreen
+                            >();
+
+                        if (screen != null) {
                           context.read<MovieDetailsCubit>().fetchMovieDetails(
-                            movieId,
+                            screen.movieId,
                           );
                         }
                       },
@@ -166,27 +211,42 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
             body: ListView(
               padding: EdgeInsets.only(bottom: 32.h),
               children: [
-                // 1. Hero Section with Cinematic Backdrop (16/10)
-                MovieDetailsHero(
-                  movie: movie,
-                  isFavorite: _isFavorite,
-                  onToggleFavorite: _toggleFavorite,
-                  onPlayTrailer: () => _onPlayTrailer(context, movie),
+                // 1. Hero Section
+                BlocBuilder<LibraryCubit, LibraryState>(
+                  builder: (context, libraryState) {
+                    final isFavorite = libraryState.isFavorite(
+                      movie.id,
+                      widget.mediaType,
+                    );
+
+                    return MovieDetailsHero(
+                      movie: movie,
+                      isFavorite: isFavorite,
+                      onToggleFavorite: () {
+                        _toggleFavorite(context, movie);
+                      },
+                      onPlayTrailer: () {
+                        _onPlayTrailer(context, movie);
+                      },
+                    );
+                  },
                 ),
 
                 SizedBox(height: 16.h),
 
-                // 2. Title & Live Score Header Block
+                // 2. Title & Rating
                 MovieDetailsHeaderBlock(movie: movie),
 
                 SizedBox(height: 16.h),
 
-                // 3. Primary Action Buttons (Add to Watchlist, Watched, Rate)
-                const MovieDetailsActionButtons(),
+                // 3. Action Buttons
+                MovieDetailsActionButtons(
+                  movie: movie.toMovie(mediaType: widget.mediaType),
+                ),
 
                 SizedBox(height: 18.h),
 
-                // 4. Interactive Segmented Tabs (Overview, Cast, Trailers, Similar)
+                // 4. Tabs
                 ContentTabs(
                   tabKeys: [
                     'movie_details.tabs.overview',
@@ -206,7 +266,6 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
 
                 // 5. Tab Content
                 if (_selectedTabIndex == 0) ...[
-                  // Overview Tab Content
                   MovieStorylineCard(overview: movie.overview),
                   SizedBox(height: 20.h),
                   MovieCastSection(cast: movie.cast),
@@ -215,21 +274,20 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
                   SizedBox(height: 20.h),
                   MovieDetailsBentoGrid(movie: movie),
                 ] else if (_selectedTabIndex == 1) ...[
-                  // Cast Tab Content
                   MovieCastSection(cast: movie.cast),
                 ] else if (_selectedTabIndex == 2) ...[
-                  // Trailers Tab Content
                   TrailersSection(movie: movie),
                 ] else if (_selectedTabIndex == 3) ...[
-                  // Similar Movies Tab Content
                   MovieSimilarSection(
                     movies: movie.similarMovies,
                     onMovieTap: (similar) {
                       Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              MovieDetailsScreen(movieId: similar.id),
+                          builder: (_) => MovieDetailsScreen(
+                            movieId: similar.id,
+                            mediaType: similar.mediaType,
+                          ),
                         ),
                       );
                     },

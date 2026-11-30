@@ -93,15 +93,18 @@ class SearchResultsView extends StatelessWidget {
                 );
               }
 
-              return TopRatedCard(
-                movie: item.toMovie(),
-                onTap: () {
-                  Navigator.pushNamed(
-                    context,
-                    AppRoutes.movieDetailsRouteName,
-                    arguments: item.id,
-                  );
-                },
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                child: TopRatedCard(
+                  movie: item.toMovie(),
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.movieDetailsRouteName,
+                      arguments: item.id,
+                    );
+                  },
+                ),
               );
             },
           ),

@@ -18,6 +18,11 @@ import 'package:movie_discovery_app/features/auth/domain/use_cases/register_use_
 import 'package:movie_discovery_app/features/auth/domain/use_cases/send_password_reset_email_use_case.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/forgot_password_cubit.dart';
+import 'package:movie_discovery_app/features/cast_details/data/data_sources/cast_details_remote_data_source.dart';
+import 'package:movie_discovery_app/features/cast_details/data/repositories/cast_details_repository_impl.dart';
+import 'package:movie_discovery_app/features/cast_details/domain/repositories/cast_details_repository.dart';
+import 'package:movie_discovery_app/features/cast_details/domain/use_cases/get_cast_details_use_case.dart';
+import 'package:movie_discovery_app/features/cast_details/presentation/view_models/cast_details_cubit.dart';
 import 'package:movie_discovery_app/features/discover/data/data_sources/discover_remote_data_source.dart';
 import 'package:movie_discovery_app/features/discover/data/data_sources/discover_remote_data_source_impl.dart';
 import 'package:movie_discovery_app/features/discover/data/repositories/discover_repository_impl.dart';
@@ -31,28 +36,31 @@ import 'package:movie_discovery_app/features/home/home_tab/data/repositories/hom
 import 'package:movie_discovery_app/features/home/home_tab/domain/repositories/home_repository.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/use_cases/home_use_cases.dart';
 import 'package:movie_discovery_app/features/home/home_tab/presentation/view_models/home_cubit.dart';
-import 'package:movie_discovery_app/features/search/data/data_sources/search_remote_data_source.dart';
-import 'package:movie_discovery_app/features/search/data/repositories/search_repository_impl.dart';
-import 'package:movie_discovery_app/features/search/domain/repositories/search_repository.dart';
-import 'package:movie_discovery_app/features/search/domain/use_cases/search_use_case.dart';
-import 'package:movie_discovery_app/features/search/presentation/view_models/search_cubit.dart';
-import 'package:movie_discovery_app/features/cast_details/data/data_sources/cast_details_remote_data_source.dart';
-import 'package:movie_discovery_app/features/cast_details/data/repositories/cast_details_repository_impl.dart';
-import 'package:movie_discovery_app/features/cast_details/domain/repositories/cast_details_repository.dart';
-import 'package:movie_discovery_app/features/cast_details/domain/use_cases/get_cast_details_use_case.dart';
-import 'package:movie_discovery_app/features/cast_details/presentation/view_models/cast_details_cubit.dart';
+import 'package:movie_discovery_app/features/library/data/data_sources/library_local_data_source.dart';
+import 'package:movie_discovery_app/features/library/data/repositories/library_repository_impl.dart';
+import 'package:movie_discovery_app/features/library/domain/repositories/library_repository.dart';
+import 'package:movie_discovery_app/features/library/domain/use_cases/add_to_library_usecase.dart';
+import 'package:movie_discovery_app/features/library/domain/use_cases/get_library_counts_use_case.dart';
+import 'package:movie_discovery_app/features/library/domain/use_cases/get_library_items_usecase.dart';
+import 'package:movie_discovery_app/features/library/domain/use_cases/remove_from_library_usecase.dart';
+import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
 import 'package:movie_discovery_app/features/movie_details/data/data_sources/movie_details_remote_data_source.dart';
 import 'package:movie_discovery_app/features/movie_details/data/repositories/movie_details_repository_impl.dart';
 import 'package:movie_discovery_app/features/movie_details/domain/repositories/movie_details_repository.dart';
 import 'package:movie_discovery_app/features/movie_details/domain/use_cases/get_movie_details_use_case.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/view_models/movie_details_cubit.dart';
-import 'package:movie_discovery_app/features/profile/domain/use_cases/profile_use_cases.dart';
-import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
 import 'package:movie_discovery_app/features/notifications/data/data_sources/notifications_local_data_source.dart';
 import 'package:movie_discovery_app/features/notifications/data/repositories/notifications_repository_impl.dart';
 import 'package:movie_discovery_app/features/notifications/domain/repositories/notifications_repository.dart';
 import 'package:movie_discovery_app/features/notifications/domain/use_cases/notifications_use_cases.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
+import 'package:movie_discovery_app/features/profile/domain/use_cases/profile_use_cases.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
+import 'package:movie_discovery_app/features/search/data/data_sources/search_remote_data_source.dart';
+import 'package:movie_discovery_app/features/search/data/repositories/search_repository_impl.dart';
+import 'package:movie_discovery_app/features/search/domain/repositories/search_repository.dart';
+import 'package:movie_discovery_app/features/search/domain/use_cases/search_use_case.dart';
+import 'package:movie_discovery_app/features/search/presentation/view_models/search_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -162,32 +170,31 @@ Future<void> configureDependencies() async {
 
   // Discover Feature
   getIt.registerLazySingleton<DiscoverRemoteDataSource>(
-        () => DiscoverRemoteDataSourceImpl(getIt<ApiManager>()),
+    () => DiscoverRemoteDataSourceImpl(getIt<ApiManager>()),
   );
 
   getIt.registerLazySingleton<DiscoverRepository>(
-        () => DiscoverRepositoryImpl(getIt<DiscoverRemoteDataSource>()),
+    () => DiscoverRepositoryImpl(getIt<DiscoverRemoteDataSource>()),
   );
 
   getIt.registerLazySingleton<GetDiscoverMovies>(
-        () => GetDiscoverMovies(getIt<DiscoverRepository>()),
+    () => GetDiscoverMovies(getIt<DiscoverRepository>()),
   );
 
   getIt.registerLazySingleton<GetDiscoverTvShows>(
-        () => GetDiscoverTvShows(getIt<DiscoverRepository>()),
+    () => GetDiscoverTvShows(getIt<DiscoverRepository>()),
   );
 
   getIt.registerLazySingleton<GetDiscoverPeople>(
-        () => GetDiscoverPeople(getIt<DiscoverRepository>()),
+    () => GetDiscoverPeople(getIt<DiscoverRepository>()),
   );
 
   getIt.registerFactory<DiscoverCubit>(
-        () =>
-        DiscoverCubit(
-          getDiscoverMovies: getIt<GetDiscoverMovies>(),
-          getDiscoverTvShows: getIt<GetDiscoverTvShows>(),
-          getDiscoverPeople: getIt<GetDiscoverPeople>(),
-        ),
+    () => DiscoverCubit(
+      getDiscoverMovies: getIt<GetDiscoverMovies>(),
+      getDiscoverTvShows: getIt<GetDiscoverTvShows>(),
+      getDiscoverPeople: getIt<GetDiscoverPeople>(),
+    ),
   );
 
   // Search Feature
@@ -244,6 +251,7 @@ Future<void> configureDependencies() async {
     () => ProfileCubit(
       getProfileUseCase: getIt<GetProfileUseCase>(),
       logoutUseCase: getIt<LogoutUseCase>(),
+      getLibraryCountsUseCase: getIt<GetLibraryCountsUseCase>(),
     ),
   );
 
@@ -309,6 +317,44 @@ Future<void> configureDependencies() async {
       clearAllRemindersUseCase: getIt<ClearAllRemindersUseCase>(),
       getNotificationSettingsUseCase: getIt<GetNotificationSettingsUseCase>(),
       saveNotificationSettingsUseCase: getIt<SaveNotificationSettingsUseCase>(),
+    ),
+  );
+
+  // Library Feature
+
+  // Local Data Source
+  getIt.registerLazySingleton<LibraryLocalDataSource>(
+    () => LibraryLocalDataSourceImpl(getIt<DatabaseHelper>()),
+  );
+
+  // Repository
+  getIt.registerLazySingleton<LibraryRepository>(
+    () => LibraryRepositoryImpl(getIt<LibraryLocalDataSource>()),
+  );
+
+  // Use Cases
+  getIt.registerLazySingleton<GetLibraryItemsUseCase>(
+    () => GetLibraryItemsUseCase(getIt<LibraryRepository>()),
+  );
+
+  getIt.registerLazySingleton<AddToLibraryUseCase>(
+    () => AddToLibraryUseCase(getIt<LibraryRepository>()),
+  );
+
+  getIt.registerLazySingleton<RemoveFromLibraryUseCase>(
+    () => RemoveFromLibraryUseCase(getIt<LibraryRepository>()),
+  );
+
+  getIt.registerLazySingleton<GetLibraryCountsUseCase>(
+    () => GetLibraryCountsUseCase(getIt<LibraryRepository>()),
+  );
+
+  // Cubit
+  getIt.registerFactory<LibraryCubit>(
+    () => LibraryCubit(
+      getLibraryItemsUseCase: getIt<GetLibraryItemsUseCase>(),
+      addToLibraryUseCase: getIt<AddToLibraryUseCase>(),
+      removeFromLibraryUseCase: getIt<RemoveFromLibraryUseCase>(),
     ),
   );
 }

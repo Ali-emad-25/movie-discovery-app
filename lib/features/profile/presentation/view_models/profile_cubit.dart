@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:movie_discovery_app/core/errors/failures.dart';
 import 'package:movie_discovery_app/core/network/api_result.dart';
+import 'package:movie_discovery_app/features/library/domain/entities/library_item.dart';
+import 'package:movie_discovery_app/features/library/domain/use_cases/get_library_counts_use_case.dart';
 import 'package:movie_discovery_app/features/profile/domain/use_cases/profile_use_cases.dart';
 
 import 'profile_state.dart';
@@ -8,24 +10,84 @@ import 'profile_state.dart';
 class ProfileCubit extends Cubit<ProfileState> {
   final GetProfileUseCase getProfileUseCase;
   final LogoutUseCase logoutUseCase;
+  final GetLibraryCountsUseCase getLibraryCountsUseCase;
 
-  ProfileCubit({required this.getProfileUseCase, required this.logoutUseCase})
-    : super(const ProfileInitial());
+  int _countsRequestId = 0;
+
+  ProfileCubit({
+    required this.getProfileUseCase,
+    required this.logoutUseCase,
+    required this.getLibraryCountsUseCase,
+  }) : super(const ProfileInitial());
 
   Future<void> loadProfile() async {
     if (state is ProfileLoading) return;
+
+    _countsRequestId++;
+
     emit(const ProfileLoading());
+
     final result = await getProfileUseCase();
+
     if (isClosed) return;
+
     switch (result) {
       case ApiSuccess(data: final user):
-        emit(ProfileSuccess(user));
+        var libraryCounts = <LibraryCategory, int>{
+          for (final category in LibraryCategory.values) category: 0,
+        };
+
+        try {
+          libraryCounts = await getLibraryCountsUseCase();
+        } catch (_) {
+          // عدم تحميل الأعداد لا يمنع ظهور البروفايل.
+        }
+
+        if (isClosed) return;
+
+        emit(ProfileSuccess(user, libraryCounts: libraryCounts));
+
       case ApiError(failure: final failure):
         emit(
           ProfileFailure(
             failure is NetworkFailure ? 'common.network_error' : 'common.error',
           ),
         );
+    }
+  }
+
+  Future<void> refreshLibraryCounts() async {
+    final currentState = state;
+
+    if (currentState is! ProfileSuccess || currentState.isLoggingOut) {
+      return;
+    }
+
+    final requestId = ++_countsRequestId;
+    final userId = currentState.user.id;
+
+    try {
+      final libraryCounts = await getLibraryCountsUseCase();
+
+      if (isClosed || requestId != _countsRequestId) return;
+
+      final latestState = state;
+
+      if (latestState is! ProfileSuccess ||
+          latestState.user.id != userId ||
+          latestState.isLoggingOut) {
+        return;
+      }
+
+      emit(
+        ProfileSuccess(
+          latestState.user,
+          isLoggingOut: latestState.isLoggingOut,
+          libraryCounts: libraryCounts,
+        ),
+      );
+    } catch (_) {
+      // فشل تحديث الأعداد لا يؤثر على البروفايل.
     }
   }
 
@@ -42,7 +104,15 @@ class ProfileCubit extends Cubit<ProfileState> {
       return false;
     }
 
-    emit(ProfileSuccess(user, isLoggingOut: true));
+    _countsRequestId++;
+
+    final libraryCounts = current is ProfileSuccess
+        ? current.libraryCounts
+        : <LibraryCategory, int>{};
+
+    emit(
+      ProfileSuccess(user, isLoggingOut: true, libraryCounts: libraryCounts),
+    );
 
     final result = await logoutUseCase();
 

@@ -2,13 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
 import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/core/widgets/coming_soon.dart';
 import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
+import 'package:movie_discovery_app/features/library/domain/entities/library_item.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_state.dart';
 import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
@@ -19,19 +20,12 @@ class ProfileTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<ProfileCubit>()..loadProfile(),
-      child: const _ProfileView(),
-    );
+    return const _ProfileView();
   }
 }
 
 class _ProfileView extends StatelessWidget {
   const _ProfileView();
-
-  Future<void> _performLogout(BuildContext context) async {
-    await context.read<ProfileCubit>().logout();
-  }
 
   Future<void> _logout(BuildContext context) async {
     final confirmed = await AppDialog.show(
@@ -45,22 +39,15 @@ class _ProfileView extends StatelessWidget {
     );
 
     if (confirmed == true && context.mounted) {
-      await _performLogout(context);
+      await context.read<ProfileCubit>().logout();
     }
   }
 
   Future<void> _showLoginDialog(BuildContext context) async {
-    final result = await AppDialog.show(
-      context: context,
-      title: 'profile.login_required'.tr(),
-      message: 'profile.login_required_message'.tr(),
-      icon: Icons.lock_outline_rounded,
-      confirmText: 'common.login'.tr(),
-      cancelText: 'common.cancel'.tr(),
-    );
+    final result = await AuthDialogHelper.showLoginRequiredDialog(context);
 
     if (result == true && context.mounted) {
-      await _performLogout(context);
+      await context.read<ProfileCubit>().logout();
     }
   }
 
@@ -130,9 +117,7 @@ class _ProfileView extends StatelessWidget {
                     ),
                   ),
           ),
-
           SizedBox(width: 16.w),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,9 +134,7 @@ class _ProfileView extends StatelessWidget {
                     color: isDark ? Colors.white : null,
                   ),
                 ),
-
                 SizedBox(height: 4.h),
-
                 Text(
                   user.isGuest
                       ? 'profile.guest_message'.tr()
@@ -174,7 +157,13 @@ class _ProfileView extends StatelessWidget {
     );
   }
 
-  Widget _stat(BuildContext context, IconData icon, Color color, String title) {
+  Widget _stat(
+    BuildContext context,
+    IconData icon,
+    Color color,
+    String title,
+    int count,
+  ) {
     final theme = Theme.of(context);
 
     return Expanded(
@@ -192,13 +181,9 @@ class _ProfileView extends StatelessWidget {
                   backgroundColor: color.withValues(alpha: 0.12),
                   child: Icon(icon, size: 18.sp, color: color),
                 ),
-
                 SizedBox(height: 6.h),
-
-                Text('0', style: theme.textTheme.titleLarge),
-
+                Text('$count', style: theme.textTheme.titleLarge),
                 SizedBox(height: 4.h),
-
                 Text(
                   title.tr(),
                   maxLines: 1,
@@ -289,6 +274,7 @@ class _ProfileView extends StatelessWidget {
                       NotificationsLoaded(:final reminders) => reminders.length,
                       _ => 0,
                     };
+
                     return Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -390,7 +376,7 @@ class _ProfileView extends StatelessWidget {
                 height: 1,
               ),
 
-              // About - available for everyone
+              // About
               _menuItem(
                 context,
                 Icons.info_outline,
@@ -448,9 +434,7 @@ class _ProfileView extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium,
                       ),
-
                       SizedBox(height: 12.h),
-
                       TextButton(
                         onPressed: context.read<ProfileCubit>().loadProfile,
                         child: Text('common.retry'.tr()),
@@ -466,6 +450,10 @@ class _ProfileView extends StatelessWidget {
 
           final loading = state is ProfileSuccess && state.isLoggingOut;
 
+          final libraryCounts = state is ProfileSuccess
+              ? state.libraryCounts
+              : <LibraryCategory, int>{};
+
           return ListView(
             padding: EdgeInsets.all(16.r),
             children: [
@@ -480,24 +468,23 @@ class _ProfileView extends StatelessWidget {
                     Icons.bookmark_border,
                     colors.primary,
                     'profile.watchlist',
+                    libraryCounts[LibraryCategory.watchlist] ?? 0,
                   ),
-
                   SizedBox(width: 12.w),
-
                   _stat(
                     context,
                     Icons.history,
                     Colors.orange,
                     'profile.history',
+                    libraryCounts[LibraryCategory.history] ?? 0,
                   ),
-
                   SizedBox(width: 12.w),
-
                   _stat(
                     context,
                     Icons.favorite,
                     colors.error,
                     'profile.favorite',
+                    libraryCounts[LibraryCategory.favorites] ?? 0,
                   ),
                 ],
               ),
