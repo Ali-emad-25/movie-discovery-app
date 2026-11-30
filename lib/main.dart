@@ -1,3 +1,4 @@
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -8,11 +9,14 @@ import 'package:movie_discovery_app/core/routes/app_routes.dart';
 import 'package:movie_discovery_app/core/services/notification_service.dart';
 import 'package:movie_discovery_app/core/utils/app_theme.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
+import 'package:movie_discovery_app/features/account_settings/presentation/views/account_settings_screen.dart';
+import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/forgot_password_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/login_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/register_screen.dart';
+import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_cubit.dart';
 import 'package:movie_discovery_app/features/home/home_screen.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/views/movie_details_screen.dart';
@@ -29,11 +33,15 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
 
   await configureDependencies();
 
-  await getIt<NotificationService>().init(navigatorKey: navigatorKey);
+  await getIt<NotificationService>().init(
+    navigatorKey: navigatorKey,
+  );
 
   await EasyLocalization.ensureInitialized();
 
@@ -56,7 +64,10 @@ void main() async {
 class MyApp extends StatefulWidget {
   final SettingsCubit settingsCubit;
 
-  const MyApp({super.key, required this.settingsCubit});
+  const MyApp({
+    super.key,
+    required this.settingsCubit,
+  });
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -91,17 +102,21 @@ class _MyAppState extends State<MyApp> {
       builder: (context, child) {
         return MultiBlocProvider(
           providers: [
-            BlocProvider(create: (_) => getIt<AuthCubit>()),
-
+            BlocProvider(
+              create: (_) => getIt<AuthCubit>(),
+            ),
             BlocProvider(
               create: (_) => getIt<NotificationsCubit>()..loadReminders(),
             ),
-
-            BlocProvider(create: (_) => getIt<LibraryCubit>()),
-
-            BlocProvider(create: (_) => getIt<ProfileCubit>()),
-
-            BlocProvider.value(value: widget.settingsCubit),
+            BlocProvider(
+              create: (_) => getIt<LibraryCubit>(),
+            ),
+            BlocProvider(
+              create: (_) => getIt<ProfileCubit>(),
+            ),
+            BlocProvider.value(
+              value: widget.settingsCubit,
+            ),
           ],
           child: BlocListener<AuthCubit, AuthState>(
             listener: (context, authState) {
@@ -112,13 +127,17 @@ class _MyAppState extends State<MyApp> {
                 profileCubit.loadProfile();
 
                 libraryCubit.onUserChanged(
-                  userId: authState.user.isGuest ? null : authState.user.id,
+                  userId: authState.user.isGuest
+                      ? null
+                      : authState.user.id,
                 );
               } else if (authState is AuthLoginSuccess) {
                 profileCubit.loadProfile();
 
                 libraryCubit.onUserChanged(
-                  userId: authState.user.isGuest ? null : authState.user.id,
+                  userId: authState.user.isGuest
+                      ? null
+                      : authState.user.id,
                 );
               } else if (authState is AuthInitial) {
                 libraryCubit.onUserChanged(userId: null);
@@ -174,6 +193,15 @@ class _MyAppState extends State<MyApp> {
 
                     AppRoutes.notificationsRouteName: (context) =>
                         const NotificationsScreen(),
+
+                    AppRoutes.accountSettingsRouteName: (context) {
+                      final args = ModalRoute.of(context)?.settings.arguments;
+                      final user = args is User
+                          ? args
+                          : const User.guest();
+
+                      return AccountSettingsScreen(user: user);
+                    },
 
                     AppRoutes.searchRouteName: (context) =>
                         const SearchScreen(),
