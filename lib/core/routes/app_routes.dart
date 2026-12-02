@@ -9,4 +9,5 @@ class AppRoutes {
   static const String notificationsRouteName = 'notifications_screen';
   static const String accountSettingsRouteName = 'account_settings_screen';
   static const String searchRouteName = 'search_screen';
+  static const String aboutRouteName = 'about_screen';
 }

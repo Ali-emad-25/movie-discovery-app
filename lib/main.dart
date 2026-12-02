@@ -9,6 +9,7 @@ import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.da
 import 'package:movie_discovery_app/core/services/notification_service.dart';
 import 'package:movie_discovery_app/core/utils/app_theme.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
+import 'package:movie_discovery_app/features/about/presentation/views/about_screen.dart';
 import 'package:movie_discovery_app/features/account_settings/presentation/views/account_settings_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
@@ -189,6 +190,8 @@ class _MyAppState extends State<MyApp> {
 
                     AppRoutes.searchRouteName: (context) =>
                         const SearchScreen(),
+
+                    AppRoutes.aboutRouteName: (context) => const AboutScreen(),
 
                     AppRoutes.movieDetailsRouteName: (context) {
                       final args =

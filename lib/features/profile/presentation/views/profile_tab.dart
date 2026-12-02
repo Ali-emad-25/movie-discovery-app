@@ -9,7 +9,6 @@ import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
 import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
-import 'package:movie_discovery_app/core/widgets/coming_soon.dart';
 import 'package:movie_discovery_app/features/account_settings/presentation/views/account_settings_screen.dart';
 import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
 import 'package:movie_discovery_app/features/library/domain/entities/library_item.dart';
@@ -396,7 +395,8 @@ class _ProfileView extends StatelessWidget {
                 context,
                 Icons.info_outline,
                 'profile.about',
-                onTap: () => showComingSoon(context),
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.aboutRouteName),
               ),
             ],
           ),
