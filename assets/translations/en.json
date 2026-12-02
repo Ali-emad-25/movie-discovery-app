@@ -121,7 +121,8 @@
     "no_internet_title": "No Internet Connection",
     "no_internet_message": "Please check your internet connection and try again.",
     "go_to_library": "Go to Library",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "ok": "OK"
   },
   "search": {
     "title": "Search",
@@ -317,5 +318,29 @@
     "director": "Director",
     "writer": "Writer",
     "producer": "Producer"
+  },
+  "about": {
+    "title": "About",
+    "about_movieverse": "About MovieVerse",
+    "description": "MovieVerse is a movie and TV discovery application that helps you explore trending titles, discover actors, and organize your favorites, watchlist, and viewing history.",
+    "app_information": "Application Information",
+    "platform": "Platform",
+    "movie_data": "Movie Data",
+    "version": "Version",
+    "architecture": "Architecture",
+    "storage": "Storage",
+    "development_team": "Development Team",
+    "team_subtitle": "Meet the creators behind MovieVerse",
+    "team_member": "MovieVerse Team Member",
+    "team_description": "Contributed to building and developing the MovieVerse application.",
+    "attribution_legal": "Attribution & Legal",
+    "tmdb_notice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "privacy_policy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "privacy_message": "Privacy Policy information will be available here.",
+    "terms_message": "Terms of Service information will be available here.",
+    "version_label": "Version",
+    "tagline": "Made for movie lovers",
+    "copyright": "© 2026 MovieVerse Team. All rights reserved."
   }
 }

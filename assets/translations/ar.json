@@ -121,7 +121,8 @@
     "no_internet_title": "لا يوجد اتصال بالإنترنت",
     "no_internet_message": "تأكد من اتصالك بالإنترنت وحاول مرة أخرى.",
     "go_to_library": "الذهاب للمكتبة",
-    "error": "حدث خطأ ما، يرجى المحاولة مرة أخرى."
+    "error": "حدث خطأ ما، يرجى المحاولة مرة أخرى.",
+    "ok": "حسنًا"
   },
   "search": {
     "title": "بحث",
@@ -317,5 +318,29 @@
     "director": "مخرج",
     "writer": "كاتب",
     "producer": "منتج"
+  },
+  "about": {
+    "title": "عن التطبيق",
+    "about_movieverse": "عن MovieVerse",
+    "description": "MovieVerse هو تطبيق لاكتشاف الأفلام والمسلسلات التلفزيونية، يساعدك على استكشاف الأعمال الرائجة والتعرف على الممثلين وتنظيم المفضلة وقائمة المشاهدة وسجل المشاهدة الخاص بك.",
+    "app_information": "معلومات التطبيق",
+    "platform": "المنصة",
+    "movie_data": "بيانات الأفلام",
+    "version": "الإصدار",
+    "architecture": "المعمارية",
+    "storage": "التخزين",
+    "development_team": "فريق التطوير",
+    "team_subtitle": "تعرف على فريق العمل وراء MovieVerse",
+    "team_member": "عضو في فريق MovieVerse",
+    "team_description": "ساهم في بناء وتطوير تطبيق MovieVerse.",
+    "attribution_legal": "حقوق الملكية والمعلومات القانونية",
+    "tmdb_notice": "يستخدم هذا المنتج واجهة TMDB API، ولكنه غير معتمد أو تابع رسميًا لـ TMDB.",
+    "privacy_policy": "سياسة الخصوصية",
+    "terms": "شروط الاستخدام",
+    "privacy_message": "سيتم عرض معلومات سياسة الخصوصية هنا.",
+    "terms_message": "سيتم عرض شروط الاستخدام هنا.",
+    "version_label": "الإصدار",
+    "tagline": "صُنع لمحبي الأفلام",
+    "copyright": "© 2026 فريق MovieVerse. جميع الحقوق محفوظة."
   }
 }
