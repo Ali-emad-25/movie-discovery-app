@@ -108,9 +108,9 @@ lib/
 
 ## 📱 Screenshots
 
-|             Home              |               Discover                |               Library               |               Profile                |
-|:-----------------------------:|:-------------------------------------:|:-----------------------------------:|:------------------------------------:|
-| ![Home](screenshots/home.png) | ![Discover](screenshots/discover.png) | ![Library](screenshots/library.png) | ![Profile](screenshots/profile.png)) |
+|             Home              |               Discover                |               Library               |               Profile               |
+|:-----------------------------:|:-------------------------------------:|:-----------------------------------:|:-----------------------------------:|
+| ![Home](screenshots/home.png) | ![Discover](screenshots/discover.png) | ![Library](screenshots/library.png) | ![Profile](screenshots/profile.png) |
 
 |                  Movie Details                  |                 Cast Details                  |              Search               |
 |:-----------------------------------------------:|:---------------------------------------------:|:---------------------------------:|
