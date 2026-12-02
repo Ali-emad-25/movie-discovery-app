@@ -79,10 +79,7 @@ class DiscoverCubit extends Cubit<DiscoverState> {
   Map<String, dynamic>? _tvQueryParams(DiscoverFilter filter) {
     if (filter == DiscoverFilter.upcoming) {
       final today = DateTime.now().toIso8601String().split('T').first;
-      return {
-        'first_air_date.gte': today,
-        'sort_by': 'first_air_date.asc',
-      };
+      return {'first_air_date.gte': today, 'sort_by': 'first_air_date.asc'};
     }
     return null;
   }
@@ -338,8 +335,41 @@ class DiscoverCubit extends Cubit<DiscoverState> {
     );
   }
 
+  Future<void> refresh() async {
+    final currentType = switch (state) {
+      DiscoverLoaded(:final type) => type,
+      DiscoverLoading(:final type) => type,
+      DiscoverError(:final type) => type,
+      _ => DiscoverType.movies,
+    };
+
+    final currentFilter = switch (state) {
+      DiscoverLoaded(:final filter) => filter,
+      DiscoverLoading(:final filter) => filter,
+      DiscoverError(:final filter) => filter,
+      _ => DiscoverFilter.all,
+    };
+
+    await fetchDiscoverData(type: currentType, filter: currentFilter);
+  }
+
   Future<void> selectType(DiscoverType type) {
-    return fetchDiscoverData(type: type);
+    final currentFilter = switch (state) {
+      DiscoverLoaded(:final filter) => filter,
+      DiscoverLoading(:final filter) => filter,
+      DiscoverError(:final filter) => filter,
+      _ => DiscoverFilter.all,
+    };
+
+    final filter =
+        type == DiscoverType.people &&
+            (currentFilter == DiscoverFilter.topRated ||
+                currentFilter == DiscoverFilter.nowPlaying ||
+                currentFilter == DiscoverFilter.upcoming)
+        ? DiscoverFilter.all
+        : currentFilter;
+
+    return fetchDiscoverData(type: type, filter: filter);
   }
 
   Future<void> selectFilter(DiscoverFilter filter) async {

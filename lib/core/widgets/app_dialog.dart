@@ -80,7 +80,7 @@ class AppDialog {
                           style: OutlinedButton.styleFrom(
                             minimumSize: Size.fromHeight(46.h),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14.r),
+                              borderRadius: BorderRadius.circular(30.r),
                             ),
                             side: BorderSide(color: theme.dividerColor),
                           ),
@@ -99,7 +99,7 @@ class AppDialog {
                           foregroundColor: colors.onPrimary,
                           minimumSize: Size.fromHeight(46.h),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14.r),
+                            borderRadius: BorderRadius.circular(30.r),
                           ),
                         ),
                         child: Text(confirmText),

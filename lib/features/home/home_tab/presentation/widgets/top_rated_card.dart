@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/utils/genre_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
@@ -39,7 +40,6 @@ class TopRatedCard extends StatelessWidget {
 
     final cubit = context.read<LibraryCubit>();
 
-    // Make sure favorites are loaded before changing anything.
     if (!cubit.state.favoritesLoaded) {
       await cubit.loadFavorites();
     }
@@ -52,6 +52,21 @@ class TopRatedCard extends StatelessWidget {
     }
 
     final wasFavorite = cubit.state.isFavorite(movie.id, movie.mediaType);
+
+    // Confirm before removing from favorites.
+    if (wasFavorite) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'library.remove_from_favorites_title'.tr(),
+        message: 'library.remove_from_favorites_message'.tr(),
+        icon: Icons.favorite_border_rounded,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!context.mounted || confirmed != true) return;
+    }
 
     final success = await cubit.toggleFavorite(movie);
 

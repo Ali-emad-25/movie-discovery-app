@@ -11,9 +11,16 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
   const MovieDetailsRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<ApiResult<MovieDetails>> getMovieDetails(int movieId) async {
+  Future<ApiResult<MovieDetails>> getMovieDetails(
+    int movieId,
+    String mediaType,
+  ) async {
     try {
-      final details = await remoteDataSource.getMovieDetails(movieId);
+      final details = await remoteDataSource.getMovieDetails(
+        movieId,
+        mediaType,
+      );
+
       return ApiSuccess(details);
     } on DioException catch (e) {
       if (e.type == DioExceptionType.connectionTimeout ||
@@ -22,10 +29,10 @@ class MovieDetailsRepositoryImpl implements MovieDetailsRepository {
           e.type == DioExceptionType.connectionError) {
         return const ApiError(NetworkFailure());
       }
+
       return ApiError(ServerFailure(e.message ?? 'Server error occurred'));
     } catch (e) {
       return ApiError(UnknownFailure(e.toString()));
     }
   }
 }
-

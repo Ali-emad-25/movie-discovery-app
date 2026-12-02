@@ -2,31 +2,33 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
 import 'package:movie_discovery_app/core/di/injection.dart';
+import 'package:movie_discovery_app/core/routes/app_routes.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
-
 import 'package:movie_discovery_app/features/auth/presentation/view_models/forgot_password_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/forgot_password_state.dart';
-
 import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_header.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/main_btn.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
-  const ForgotPasswordScreen({super.key});
+  final String? email;
+
+  const ForgotPasswordScreen({super.key, this.email});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider<ForgotPasswordCubit>(
       create: (context) => getIt<ForgotPasswordCubit>(),
-      child: const _ForgotPasswordView(),
+      child: _ForgotPasswordView(initialEmail: email),
     );
   }
 }
 
 class _ForgotPasswordView extends StatefulWidget {
-  const _ForgotPasswordView();
+  final String? initialEmail;
+
+  const _ForgotPasswordView({this.initialEmail});
 
   @override
   State<_ForgotPasswordView> createState() => _ForgotPasswordViewState();
@@ -35,6 +37,17 @@ class _ForgotPasswordView extends StatefulWidget {
 class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+
+    final email = widget.initialEmail?.trim();
+
+    if (email != null && email.isNotEmpty) {
+      emailController.text = email;
+    }
+  }
 
   @override
   void dispose() {
@@ -59,106 +72,101 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
       body: SafeArea(
-        child: BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
-          listener: (context, state) {
-            if (state is ForgotPasswordFailure) {
-              AppToast.error(context, message: state.message.tr());
-            }
-          },
-          builder: (context, state) {
-            if (state is ForgotPasswordSuccess) {
-              return buildSuccessView(context, state.email);
-            }
+        child: Padding(
+          padding: EdgeInsets.only(top: 60.h),
+          child: BlocConsumer<ForgotPasswordCubit, ForgotPasswordState>(
+            listener: (context, state) {
+              if (state is ForgotPasswordFailure) {
+                AppToast.error(context, message: state.message.tr());
+              }
+            },
+            builder: (context, state) {
+              if (state is ForgotPasswordSuccess) {
+                return buildSuccessView(context, state.email);
+              }
 
-            final isLoading = state is ForgotPasswordLoading;
+              final isLoading = state is ForgotPasswordLoading;
 
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(28.w, 16.h, 28.w, 24.h),
-              child: Form(
-                key: formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: 12.h),
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(28.w, 16.h, 28.w, 24.h),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 12.h),
 
-                    const Center(child: AuthHeader()),
+                      const Center(child: AuthHeader()),
 
-                    SizedBox(height: 40.h),
+                      SizedBox(height: 55.h),
 
-                    Text(
-                      'auth.forgot_password_title'.tr(),
-                      style: theme.textTheme.titleLarge,
-                    ),
-
-                    SizedBox(height: 8.h),
-
-                    Text(
-                      'auth.forgot_password_description'.tr(),
-                      style: theme.textTheme.bodySmall,
-                    ),
-
-                    SizedBox(height: 28.h),
-
-                    AuthTextField(
-                      hint: 'auth.email'.tr(),
-                      prefixIcon: Icons.mail_outline,
-                      controller: emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'auth.email_required'.tr();
-                        }
-
-                        if (!RegExp(
-                          r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
-                        ).hasMatch(value.trim())) {
-                          return 'auth.invalid_email'.tr();
-                        }
-
-                        return null;
-                      },
-                    ),
-
-                    SizedBox(height: 15.h),
-
-                    SizedBox(
-                      height: 48.h,
-                      child: ElevatedButton(
-                        onPressed: isLoading ? null : submit,
-                        child: isLoading
-                            ? SizedBox(
-                                width: 22.w,
-                                height: 22.h,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.2,
-                                  color: colors.onPrimary,
-                                ),
-                              )
-                            : Text('auth.send_reset_link'.tr()),
+                      Text(
+                        'auth.forgot_password_title'.tr(),
+                        style: theme.textTheme.titleLarge,
                       ),
-                    ),
 
-                    SizedBox(height: 24.h),
+                      SizedBox(height: 8.h),
 
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: Text('auth.back_to_login'.tr()),
-                    ),
-                  ],
+                      Text(
+                        'auth.forgot_password_description'.tr(),
+                        style: theme.textTheme.bodySmall,
+                      ),
+
+                      SizedBox(height: 28.h),
+
+                      AuthTextField(
+                        hint: 'auth.email'.tr(),
+                        prefixIcon: Icons.mail_outline,
+                        controller: emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'auth.email_required'.tr();
+                          }
+
+                          if (!RegExp(
+                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                          ).hasMatch(value.trim())) {
+                            return 'auth.invalid_email'.tr();
+                          }
+
+                          return null;
+                        },
+                      ),
+
+                      SizedBox(height: 15.h),
+
+                      SizedBox(
+                        height: 48.h,
+                        child: ElevatedButton(
+                          onPressed: isLoading ? null : submit,
+                          child: isLoading
+                              ? SizedBox(
+                                  width: 22.w,
+                                  height: 22.h,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.2,
+                                    color: colors.onPrimary,
+                                  ),
+                                )
+                              : Text('auth.send_reset_link'.tr()),
+                        ),
+                      ),
+
+                      SizedBox(height: 24.h),
+
+                      TextButton.icon(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                        label: Text('auth.back'.tr()),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -236,23 +244,30 @@ class _ForgotPasswordViewState extends State<_ForgotPasswordView> {
 
             MainBtn(
               text: 'auth.back_to_login'.tr(),
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  AppRoutes.loginScreenRouteName,
+                  (route) => false,
+                );
+              },
             ),
 
             SizedBox(height: 12.h),
 
-            TextButton(
-              onPressed: () {
-                context.read<ForgotPasswordCubit>().reset();
-                emailController.clear();
-              },
-              child: Text(
-                'auth.resend_different_email'.tr(),
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colors.primary,
+            if (widget.initialEmail == null || widget.initialEmail!.isEmpty)
+              TextButton(
+                onPressed: () {
+                  context.read<ForgotPasswordCubit>().reset();
+                  emailController.clear();
+                },
+                child: Text(
+                  'auth.resend_different_email'.tr(),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colors.primary,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

@@ -67,15 +67,10 @@ class _ProfileView extends StatelessWidget {
     action();
   }
 
-  Future<void> _openAccountSettings(BuildContext context, User user) async {
-    final profileUpdated = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(
-        builder: (_) => AccountSettingsScreen(user: user),
-      ),
+  Future<void> _openAccountSettings(BuildContext context) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => const AccountSettingsScreen()),
     );
-    if (profileUpdated == true && context.mounted) {
-      await context.read<ProfileCubit>().loadProfile();
-    }
   }
 
   Widget _userCard(BuildContext context, User user) {
@@ -115,31 +110,31 @@ class _ProfileView extends StatelessWidget {
           CircleAvatar(
             radius: 30.r,
             backgroundColor: colors.primary,
-            child:
-                user.isGuest || user.photoUrl == null || user.photoUrl!.isEmpty
-                ? avatar
-                : ClipOval(
-                    child:
-                        user.photoUrl!.startsWith('http://') ||
-                            user.photoUrl!.startsWith('https://')
-                        ? Image.network(
-                            user.photoUrl!,
-                            width: 60.w,
-                            height: 60.h,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => avatar,
-                            loadingBuilder: (_, child, progress) {
-                              return progress == null ? child : avatar;
-                            },
-                          )
-                        : Image.file(
-                            File(user.photoUrl!),
-                            width: 60.w,
-                            height: 60.h,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => avatar,
-                          ),
-                  ),
+            child: ClipOval(
+              child:
+                  user.localPhotoPath != null && user.localPhotoPath!.isNotEmpty
+                  ? Image.file(
+                      File(user.localPhotoPath!),
+                      width: 60.r,
+                      height: 60.r,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => avatar,
+                    )
+                  : !user.isGuest &&
+                        user.photoUrl != null &&
+                        user.photoUrl!.isNotEmpty
+                  ? Image.network(
+                      user.photoUrl!,
+                      width: 60.r,
+                      height: 60.r,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => avatar,
+                      loadingBuilder: (_, child, progress) {
+                        return progress == null ? child : avatar;
+                      },
+                    )
+                  : avatar,
+            ),
           ),
           SizedBox(width: 16.w),
           Expanded(
@@ -193,29 +188,25 @@ class _ProfileView extends StatelessWidget {
     return Expanded(
       child: Card(
         margin: EdgeInsets.zero,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20.r),
-          onTap: () => showComingSoon(context),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 4.w),
-            child: Column(
-              children: [
-                CircleAvatar(
-                  radius: 16.r,
-                  backgroundColor: color.withValues(alpha: 0.12),
-                  child: Icon(icon, size: 18.sp, color: color),
-                ),
-                SizedBox(height: 6.h),
-                Text('$count', style: theme.textTheme.titleLarge),
-                SizedBox(height: 4.h),
-                Text(
-                  title.tr(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ],
-            ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 4.w),
+          child: Column(
+            children: [
+              CircleAvatar(
+                radius: 16.r,
+                backgroundColor: color.withValues(alpha: 0.12),
+                child: Icon(icon, size: 18.sp, color: color),
+              ),
+              SizedBox(height: 6.h),
+              Text('$count', style: theme.textTheme.titleLarge),
+              SizedBox(height: 4.h),
+              Text(
+                title.tr(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
           ),
         ),
       ),
@@ -269,7 +260,11 @@ class _ProfileView extends StatelessWidget {
                 context,
                 Icons.manage_accounts_outlined,
                 'profile.account',
-                onTap: () => _openAccountSettings(context, user),
+                onTap: () => _requireAccount(
+                  context,
+                  user,
+                  () => _openAccountSettings(context),
+                ),
               ),
 
               Divider(
@@ -419,8 +414,6 @@ class _ProfileView extends StatelessWidget {
       child: BlocConsumer<ProfileCubit, ProfileState>(
         listener: (context, state) {
           if (state is ProfileLoggedOut) {
-            AppToast.success(context, message: 'auth.logout_success'.tr());
-
             Navigator.pushNamedAndRemoveUntil(
               context,
               AppRoutes.loginScreenRouteName,

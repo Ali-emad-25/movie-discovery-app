@@ -21,15 +21,6 @@ class SaveLocalAccountProfileUseCase {
       repository.saveProfile(profile);
 }
 
-class DeleteLocalAccountProfileUseCase {
-  final AccountSettingsRepository repository;
-
-  const DeleteLocalAccountProfileUseCase(this.repository);
-
-  Future<ApiResult<void>> call({required String userId}) =>
-      repository.deleteProfile(userId);
-}
-
 class ChangeAccountPasswordUseCase {
   final AuthRepository repository;
 
@@ -51,4 +42,14 @@ class DeleteAccountUseCase {
 
   Future<ApiResult<void>> call({required String currentPassword}) =>
       repository.deleteAccount(currentPassword: currentPassword);
+}
+
+class UpdateAuthDisplayNameUseCase {
+  final AuthRepository repository;
+
+  const UpdateAuthDisplayNameUseCase(this.repository);
+
+  Future<ApiResult<void>> call({required String displayName}) {
+    return repository.updateDisplayName(displayName);
+  }
 }

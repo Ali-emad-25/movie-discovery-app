@@ -5,6 +5,7 @@ class MovieReminder {
   final String title;
   final String? posterPath;
   final String releaseDate;
+  final String mediaType;
   final DateTime scheduledTime;
   final DateTime createdAt;
 
@@ -14,12 +15,12 @@ class MovieReminder {
     required this.title,
     this.posterPath,
     required this.releaseDate,
+    this.mediaType = 'movie',
     required this.scheduledTime,
     required this.createdAt,
   });
 
-  String get posterUrl =>
-      posterPath != null && posterPath!.isNotEmpty
-          ? 'https://image.tmdb.org/t/p/w500$posterPath'
-          : '';
+  String get posterUrl => posterPath != null && posterPath!.isNotEmpty
+      ? 'https://image.tmdb.org/t/p/w500$posterPath'
+      : '';
 }

@@ -133,4 +133,18 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
     return firebaseAuth.signInWithCredential(credential);
   }
+
+  @override
+  Future<void> updateDisplayName(String displayName) async {
+    final currentUser = firebaseAuth.currentUser;
+
+    if (currentUser == null) {
+      throw FirebaseAuthException(
+        code: 'user-not-found',
+        message: 'No signed-in user found.',
+      );
+    }
+
+    await currentUser.updateDisplayName(displayName.trim());
+  }
 }

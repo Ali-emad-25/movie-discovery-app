@@ -4,5 +4,4 @@ import 'package:movie_discovery_app/features/account_settings/domain/entities/ac
 abstract class AccountSettingsRepository {
   Future<ApiResult<AccountProfile?>> getProfile(String userId);
   Future<ApiResult<AccountProfile>> saveProfile(AccountProfile profile);
-  Future<ApiResult<void>> deleteProfile(String userId);
 }

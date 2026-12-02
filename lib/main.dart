@@ -1,4 +1,3 @@
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -6,17 +5,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:movie_discovery_app/core/services/notification_service.dart';
 import 'package:movie_discovery_app/core/utils/app_theme.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
 import 'package:movie_discovery_app/features/account_settings/presentation/views/account_settings_screen.dart';
-import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/forgot_password_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/login_screen.dart';
 import 'package:movie_discovery_app/features/auth/presentation/views/register_screen.dart';
-import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_cubit.dart';
 import 'package:movie_discovery_app/features/home/home_screen.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
 import 'package:movie_discovery_app/features/movie_details/presentation/views/movie_details_screen.dart';
@@ -33,20 +31,15 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   await configureDependencies();
 
-  await getIt<NotificationService>().init(
-    navigatorKey: navigatorKey,
-  );
+  await getIt<NotificationService>().init(navigatorKey: navigatorKey);
 
   await EasyLocalization.ensureInitialized();
 
   final settingsCubit = getIt<SettingsCubit>();
-
   await settingsCubit.loadSettings();
 
   runApp(
@@ -64,10 +57,7 @@ void main() async {
 class MyApp extends StatefulWidget {
   final SettingsCubit settingsCubit;
 
-  const MyApp({
-    super.key,
-    required this.settingsCubit,
-  });
+  const MyApp({super.key, required this.settingsCubit});
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -102,45 +92,41 @@ class _MyAppState extends State<MyApp> {
       builder: (context, child) {
         return MultiBlocProvider(
           providers: [
-            BlocProvider(
-              create: (_) => getIt<AuthCubit>(),
-            ),
-            BlocProvider(
-              create: (_) => getIt<NotificationsCubit>()..loadReminders(),
-            ),
-            BlocProvider(
-              create: (_) => getIt<LibraryCubit>(),
-            ),
-            BlocProvider(
-              create: (_) => getIt<ProfileCubit>(),
-            ),
-            BlocProvider.value(
-              value: widget.settingsCubit,
-            ),
+            BlocProvider(create: (_) => getIt<AuthCubit>()),
+
+            // لا تحمّل التذكيرات هنا قبل تحديد المستخدم الحالي.
+            BlocProvider(create: (_) => getIt<NotificationsCubit>()),
+
+            BlocProvider(create: (_) => getIt<LibraryCubit>()),
+            BlocProvider(create: (_) => getIt<ProfileCubit>()),
+            BlocProvider.value(value: widget.settingsCubit),
           ],
           child: BlocListener<AuthCubit, AuthState>(
             listener: (context, authState) {
               final libraryCubit = context.read<LibraryCubit>();
               final profileCubit = context.read<ProfileCubit>();
+              final notificationsCubit = context.read<NotificationsCubit>();
 
               if (authState is AuthSuccess) {
                 profileCubit.loadProfile();
 
                 libraryCubit.onUserChanged(
-                  userId: authState.user.isGuest
-                      ? null
-                      : authState.user.id,
+                  userId: authState.user.isGuest ? null : authState.user.id,
                 );
+
+                notificationsCubit.onUserChanged();
               } else if (authState is AuthLoginSuccess) {
                 profileCubit.loadProfile();
 
                 libraryCubit.onUserChanged(
-                  userId: authState.user.isGuest
-                      ? null
-                      : authState.user.id,
+                  userId: authState.user.isGuest ? null : authState.user.id,
                 );
+
+                notificationsCubit.onUserChanged();
               } else if (authState is AuthInitial) {
                 libraryCubit.onUserChanged(userId: null);
+
+                notificationsCubit.onUserChanged();
               }
             },
             child: BlocConsumer<SettingsCubit, SettingsState>(
@@ -182,8 +168,15 @@ class _MyAppState extends State<MyApp> {
                     AppRoutes.registerScreenRouteName: (context) =>
                         const RegisterScreen(),
 
-                    AppRoutes.forgotPasswordScreenRouteName: (context) =>
-                        const ForgotPasswordScreen(),
+                    AppRoutes.notificationsRouteName: (context) =>
+                        const NotificationsScreen(),
+
+                    AppRoutes.forgotPasswordScreenRouteName: (context) {
+                      final email =
+                          ModalRoute.of(context)?.settings.arguments as String?;
+
+                      return ForgotPasswordScreen(email: email);
+                    },
 
                     AppRoutes.homeScreenRouteName: (context) =>
                         const HomeScreen(),
@@ -191,26 +184,21 @@ class _MyAppState extends State<MyApp> {
                     AppRoutes.profileScreenRouteName: (context) =>
                         const ProfileTab(),
 
-                    AppRoutes.notificationsRouteName: (context) =>
-                        const NotificationsScreen(),
-
-                    AppRoutes.accountSettingsRouteName: (context) {
-                      final args = ModalRoute.of(context)?.settings.arguments;
-                      final user = args is User
-                          ? args
-                          : const User.guest();
-
-                      return AccountSettingsScreen(user: user);
-                    },
+                    AppRoutes.accountSettingsRouteName: (context) =>
+                        const AccountSettingsScreen(),
 
                     AppRoutes.searchRouteName: (context) =>
                         const SearchScreen(),
 
                     AppRoutes.movieDetailsRouteName: (context) {
-                      final args = ModalRoute.of(context)?.settings.arguments;
-                      final movieId = args is int ? args : 0;
+                      final args =
+                          ModalRoute.of(context)!.settings.arguments
+                              as MovieDetailsArgs;
 
-                      return MovieDetailsScreen(movieId: movieId);
+                      return MovieDetailsScreen(
+                        movieId: args.movieId,
+                        mediaType: args.mediaType,
+                      );
                     },
                   },
                 );

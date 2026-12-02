@@ -19,7 +19,7 @@ class DiscoverRemoteDataSourceImpl implements DiscoverRemoteDataSource {
       endpoint,
       queryParameters: {
         'page': page,
-        if (queryParameters != null) ...queryParameters,
+        ...?queryParameters,
       },
     );
 
@@ -39,7 +39,7 @@ class DiscoverRemoteDataSourceImpl implements DiscoverRemoteDataSource {
       endpoint,
       queryParameters: {
         'page': page,
-        if (queryParameters != null) ...queryParameters,
+        ...?queryParameters,
       },
     );
 

@@ -29,4 +29,6 @@ abstract class AuthRepository {
   Future<ApiResult<User?>> getCurrentUser();
 
   Future<ApiResult<void>> sendPasswordResetEmail({required String email});
+
+  Future<ApiResult<void>> updateDisplayName(String displayName);
 }

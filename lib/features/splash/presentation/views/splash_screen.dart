@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
+import 'package:movie_discovery_app/core/services/notification_service.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
@@ -20,6 +22,7 @@ class _SplashScreenState extends State<SplashScreen>
 
   late final Animation<double> _glowAnimation;
   late final Animation<double> _brandingFade;
+  late final Animation<double> _logoPulse;
 
   @override
   void initState() {
@@ -27,17 +30,50 @@ class _SplashScreenState extends State<SplashScreen>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 2600),
+      duration: const Duration(milliseconds: 2500),
     );
 
-    // Logo Glow: Gradually increases
-    _glowAnimation = Tween<double>(
-      begin: 0.0,
-      end: 0.40,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    _glowAnimation = Tween<double>(begin: 0.0, end: 0.65).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutCubic),
+    );
 
-    // Branding: Gradually appears
-    _brandingFade = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    // Logo pulse: normal → bigger → normal → bigger → normal.
+    _logoPulse = TweenSequence<double>([
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.08,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 25,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.08,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 25,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.0,
+          end: 1.08,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 25,
+      ),
+      TweenSequenceItem(
+        tween: Tween(
+          begin: 1.08,
+          end: 1.0,
+        ).chain(CurveTween(curve: Curves.easeInOut)),
+        weight: 25,
+      ),
+    ]).animate(_controller);
+
+    // Keep the original branding fade.
+    _brandingFade = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.35, 1.0, curve: Curves.easeInOut),
+    );
 
     _startSplash();
   }
@@ -58,6 +94,23 @@ class _SplashScreenState extends State<SplashScreen>
     final destination = currentState is AuthLoginSuccess
         ? AppRoutes.homeScreenRouteName
         : AppRoutes.loginScreenRouteName;
+
+    final pendingMovieId = getIt<NotificationService>().takePendingMovieId();
+
+    if (pendingMovieId != null) {
+      Navigator.pushNamedAndRemoveUntil(context, destination, (route) => false);
+
+      Navigator.pushNamed(
+        context,
+        AppRoutes.movieDetailsRouteName,
+        arguments: MovieDetailsArgs(
+          movieId: pendingMovieId,
+          mediaType: 'movie',
+        ),
+      );
+
+      return;
+    }
 
     Navigator.pushReplacementNamed(context, destination);
   }
@@ -87,23 +140,25 @@ class _SplashScreenState extends State<SplashScreen>
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Logo with animated purple glow
+            // Logo with pulse animation and purple glow.
             AnimatedBuilder(
-              animation: _glowAnimation,
+              animation: _controller,
               builder: (context, child) {
-                return Container(
-                  decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryColor.withValues(
-                          alpha: _glowAnimation.value,
+                return Transform.scale(
+                  scale: _logoPulse.value,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryColor.withValues(
+                            alpha: _glowAnimation.value,
+                          ),
+                          blurRadius: 100.r,
                         ),
-                        blurRadius: 65.r,
-                        spreadRadius: 5.r,
-                      ),
-                    ],
+                      ],
+                    ),
+                    child: child,
                   ),
-                  child: child,
                 );
               },
               child: Image.asset(
@@ -113,7 +168,7 @@ class _SplashScreenState extends State<SplashScreen>
               ),
             ),
 
-            // Branding at the bottom center
+            // Branding at the bottom center.
             Positioned(
               left: 0,
               right: 0,

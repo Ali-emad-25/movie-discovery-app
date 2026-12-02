@@ -8,12 +8,14 @@ import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_text
 class AccountProfileAvatar extends StatelessWidget {
   final String name;
   final String? photoUrl;
-  final VoidCallback onEdit;
+  final String? localPhotoPath;
+  final VoidCallback? onEdit;
 
   const AccountProfileAvatar({
     super.key,
     required this.name,
     required this.photoUrl,
+    required this.localPhotoPath,
     required this.onEdit,
   });
 
@@ -22,11 +24,48 @@ class AccountProfileAvatar extends StatelessWidget {
         .trim()
         .split(RegExp(r'\s+'))
         .where((part) => part.isNotEmpty);
+
     return parts.take(2).map((part) => part[0].toUpperCase()).join();
   }
 
+  Widget get _initialLabel => Center(
+    child: Text(
+      _initials.isEmpty ? 'U' : _initials,
+      style: TextStyle(
+        color: Colors.white,
+        fontSize: 24.sp,
+        fontWeight: FontWeight.w700,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    final localPath = localPhotoPath?.trim();
+    final remoteUrl = photoUrl?.trim();
+
+    Widget image = _initialLabel;
+
+    if (localPath != null && localPath.isNotEmpty) {
+      image = Image.file(
+        File(localPath),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => remoteUrl != null && remoteUrl.isNotEmpty
+            ? Image.network(
+                remoteUrl,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _initialLabel,
+              )
+            : _initialLabel,
+      );
+    } else if (remoteUrl != null && remoteUrl.isNotEmpty) {
+      image = Image.network(
+        remoteUrl,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _initialLabel,
+      );
+    }
+
     return SizedBox(
       width: 82.r,
       height: 82.r,
@@ -55,20 +94,7 @@ class AccountProfileAvatar extends StatelessWidget {
               ],
             ),
             clipBehavior: Clip.antiAlias,
-            child: photoUrl?.isNotEmpty != true
-                ? _initialLabel
-                : photoUrl!.startsWith('http://') ||
-                      photoUrl!.startsWith('https://')
-                ? Image.network(
-                    photoUrl!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _initialLabel,
-                  )
-                : Image.file(
-                    File(photoUrl!),
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => _initialLabel,
-                  ),
+            child: image,
           ),
           PositionedDirectional(
             end: 0,
@@ -96,17 +122,6 @@ class AccountProfileAvatar extends StatelessWidget {
       ),
     );
   }
-
-  Widget get _initialLabel => Center(
-    child: Text(
-      _initials.isEmpty ? 'U' : _initials,
-      style: TextStyle(
-        color: Colors.white,
-        fontSize: 24.sp,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-  );
 }
 
 class AccountNameField extends StatefulWidget {
