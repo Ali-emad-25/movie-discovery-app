@@ -10,4 +10,5 @@ class AppRoutes {
   static const String accountSettingsRouteName = 'account_settings_screen';
   static const String searchRouteName = 'search_screen';
   static const String aboutRouteName = 'about_screen';
+  static const String onboardingScreenRouteName = 'onboarding_screen';
 }

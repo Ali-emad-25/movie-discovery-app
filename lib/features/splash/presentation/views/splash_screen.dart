@@ -91,14 +91,21 @@ class _SplashScreenState extends State<SplashScreen>
 
     final currentState = authCubit.state;
 
+    // Logged in → Home
+    // Logged out → Onboarding
     final destination = currentState is AuthLoginSuccess
         ? AppRoutes.homeScreenRouteName
-        : AppRoutes.loginScreenRouteName;
+        : AppRoutes.onboardingScreenRouteName;
 
-    final pendingMovieId = getIt<NotificationService>().takePendingMovieId();
+    final pendingMovieId =
+    getIt<NotificationService>().takePendingMovieId();
 
     if (pendingMovieId != null) {
-      Navigator.pushNamedAndRemoveUntil(context, destination, (route) => false);
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        destination,
+            (route) => false,
+      );
 
       Navigator.pushNamed(
         context,

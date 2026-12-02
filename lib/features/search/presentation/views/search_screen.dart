@@ -152,7 +152,6 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                   if (!state.hasQuery) {
                     return SearchSuggestions(
                       state: state,
-                      isArabic: _isArabic,
                       onSelectQuery: _selectQuery,
                     );
                   }

@@ -724,6 +724,15 @@ class _AnimatedEmptyRemindersState extends State<_AnimatedEmptyReminders>
                 width: 88.r,
                 height: 88.r,
                 decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryColor.withValues(
+                        alpha: 0.18 + (_controller.value * 0.12),
+                      ),
+                      blurRadius: 30 + (_controller.value * 12),
+                      spreadRadius: 5 + (_controller.value * 4),
+                    ),
+                  ],
                   shape: BoxShape.circle,
                   color: AppColors.primaryColor.withValues(alpha: 0.12),
                   border: Border.all(

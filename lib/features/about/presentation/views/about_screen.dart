@@ -158,7 +158,7 @@ class AboutScreen extends StatelessWidget {
                     _LegalTile(
                       icon: Icons.shield_outlined,
                       title: 'about.privacy_policy'.tr(),
-                      onTap: () => _showLegalDialog(
+                      onTap: () => _showLegalBottomSheet(
                         context,
                         'about.privacy_policy'.tr(),
                         'about.privacy_message'.tr(),
@@ -173,7 +173,7 @@ class AboutScreen extends StatelessWidget {
                     _LegalTile(
                       icon: Icons.description_outlined,
                       title: 'about.terms'.tr(),
-                      onTap: () => _showLegalDialog(
+                      onTap: () => _showLegalBottomSheet(
                         context,
                         'about.terms'.tr(),
                         'about.terms_message'.tr(),
@@ -202,22 +202,116 @@ class AboutScreen extends StatelessWidget {
     );
   }
 
-  void _showLegalDialog(BuildContext context, String title, String message) {
+  void _showLegalBottomSheet(
+    BuildContext context,
+    String title,
+    String message,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showDialog(
+    final textColor = isDark
+        ? AppColors.textDarkColor
+        : AppColors.textLightColor;
+
+    showModalBottomSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: isDark ? const Color(0xFF171B26) : Colors.white,
-        title: Text(title),
-        content: Text(message),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('common.ok'.tr()),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      builder: (context) {
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.8,
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF171B26) : Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26.r)),
           ),
-        ],
-      ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                SizedBox(height: 12.h),
+
+                // Bottom sheet handle
+                Container(
+                  width: 38.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: textColor.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                ),
+
+                SizedBox(height: 22.h),
+
+                // Header
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42.r,
+                        height: 42.r,
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(13.r),
+                        ),
+                        child: Icon(
+                          title == 'Privacy Policy'
+                              ? Icons.shield_outlined
+                              : Icons.description_outlined,
+                          color: AppColors.primaryColor,
+                          size: 21.sp,
+                        ),
+                      ),
+
+                      SizedBox(width: 12.w),
+
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w700,
+                            color: textColor,
+                          ),
+                        ),
+                      ),
+
+                      IconButton(
+                        onPressed: () => Navigator.pop(context),
+                        icon: Icon(
+                          Icons.close_rounded,
+                          color: textColor.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: 12.h),
+
+                Divider(height: 1, color: textColor.withValues(alpha: 0.08)),
+
+                // Scrollable content
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 24.h),
+                    child: Text(
+                      message,
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        height: 1.8,
+                        color: textColor.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -129,7 +129,10 @@
     "hint": "Search",
     "connection_hint": "Check your connection and try again.",
     "no_results": "No Results Found",
-    "clear_search": "Clear Search"
+    "clear_search": "Clear Search",
+    "recent_searches": "RECENT SEARCHES",
+    "popular_searches": "POPULAR SEARCHES",
+    "search_prompt": "Search To Find Results"
   },
   "home": {
     "search_placeholder": "Search movies, actors, directors...",
@@ -337,8 +340,8 @@
     "tmdb_notice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "privacy_policy": "Privacy Policy",
     "terms": "Terms of Service",
-    "privacy_message": "Privacy Policy information will be available here.",
-    "terms_message": "Terms of Service information will be available here.",
+    "privacy_message": "Privacy Policy\n\nMovieVerse respects your privacy. This policy explains how information is handled when you use the app.\n\nAccount Information\nWhen you sign in or create an account, Firebase Authentication is used to manage your authentication information. Your account information is handled by Firebase according to its privacy policy.\n\nApp Data\nMovieVerse stores app features such as your Watchlist, History, Favorites, and reminders locally using the app's database. This information is associated with your account within the app where applicable.\n\nProfile Images\nProfile images selected from your device are stored locally on your device. They are not uploaded by MovieVerse as part of this feature.\n\nMovie Information\nMovieVerse uses TMDB to retrieve movie and TV show information, posters, ratings, and related details. Requests to TMDB are subject to its own policies.\n\nNotifications\nMovie reminders are used to notify you about selected release dates. You can manage or remove reminders from the app.\n\nChanges to This Policy\nThis policy may be updated when app features or services change.",
+    "terms_message": "Terms of Service\n\nBy using MovieVerse, you agree to these terms.\n\nApp Usage\nMovieVerse is provided for personal and informational use. You agree not to misuse the app, interfere with its operation, or attempt to access it in an unauthorized way.\n\nMovie Information\nMovieVerse provides movie and TV show information through TMDB. Information such as ratings, descriptions, and release dates may change and is not guaranteed to be always accurate or up to date.\n\nThird-Party Services\nThe app relies on third-party services such as Firebase and TMDB. Their availability and terms are controlled by their respective providers.\n\nContent and Ownership\nMovie titles, posters, images, and related content belong to their respective owners. MovieVerse does not claim ownership of third-party content.\n\nAvailability\nWe may update, modify, or discontinue app features at any time to improve the user experience or maintain the app.\n\nDisclaimer\nMovieVerse is an independent application and is not endorsed, certified, or affiliated with TMDB.\n\nContact\nFor questions about these terms, please contact the app developer.",
     "version_label": "Version",
     "tagline": "Made for movie lovers",
     "copyright": "© 2026 MovieVerse Team. All rights reserved."

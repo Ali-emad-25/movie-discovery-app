@@ -12,8 +12,39 @@ class GuestView extends StatefulWidget {
   State<GuestView> createState() => _GuestViewState();
 }
 
-class _GuestViewState extends State<GuestView> {
+class _GuestViewState extends State<GuestView>
+    with SingleTickerProviderStateMixin {
   bool _isLoading = false;
+
+  late final AnimationController _controller;
+  late final Animation<double> _floatAnim;
+  late final Animation<double> _pulseAnim;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+
+    _floatAnim = Tween<double>(
+      begin: -6,
+      end: 6,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _pulseAnim = Tween<double>(
+      begin: 0.92,
+      end: 1.08,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   Future<void> _handleLogin() async {
     if (_isLoading) return;
@@ -43,17 +74,47 @@ class _GuestViewState extends State<GuestView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 100.w,
-              height: 100.w,
-              decoration: BoxDecoration(
-                color: AppColors.primaryColor.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.lock_outline_rounded,
-                size: 48.sp,
-                color: AppColors.primaryColor,
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(0, _floatAnim.value),
+                  child: Transform.scale(
+                    scale: _pulseAnim.value,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryColor.withValues(
+                              alpha: 0.18 + (_controller.value * 0.12),
+                            ),
+                            blurRadius: 30 + (_controller.value * 12),
+                            spreadRadius: 5 + (_controller.value * 4),
+                          ),
+                        ],
+                      ),
+                      child: child,
+                    ),
+                  ),
+                );
+              },
+              child: Container(
+                width: 100.r,
+                height: 100.r,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryColor.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.primaryColor.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Icon(
+                  Icons.lock_outline_rounded,
+                  size: 48.sp,
+                  color: AppColors.primaryColor,
+                ),
               ),
             ),
 
@@ -99,7 +160,7 @@ class _GuestViewState extends State<GuestView> {
                     alpha: 0.7,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
+                    borderRadius: BorderRadius.circular(50.r),
                   ),
                   elevation: 0,
                 ),
