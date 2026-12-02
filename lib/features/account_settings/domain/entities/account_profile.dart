@@ -1,13 +1,6 @@
 class AccountProfile {
   final String userId;
-  final String displayName;
-  final String email;
-  final String? photoUrl;
+  final String? localPhotoPath;
 
-  const AccountProfile({
-    required this.userId,
-    required this.displayName,
-    required this.email,
-    this.photoUrl,
-  });
+  const AccountProfile({required this.userId, this.localPhotoPath});
 }

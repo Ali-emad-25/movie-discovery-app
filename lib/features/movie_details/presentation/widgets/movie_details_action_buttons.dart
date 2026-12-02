@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
@@ -71,6 +72,20 @@ class _MovieDetailsActionButtonsState extends State<MovieDetailsActionButtons> {
       widget.movie.mediaType,
     );
 
+    if (wasInWatchlist) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'library.remove_from_watchlist_title'.tr(),
+        message: 'library.remove_from_watchlist_message'.tr(),
+        icon: Icons.bookmark_remove_outlined,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!context.mounted || confirmed != true) return;
+    }
+
     final success = await cubit.toggleWatchlist(widget.movie);
 
     if (!context.mounted) return;
@@ -119,6 +134,20 @@ class _MovieDetailsActionButtonsState extends State<MovieDetailsActionButtons> {
       widget.movie.mediaType,
     );
 
+    if (wasWatched) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'library.remove_from_history_title'.tr(),
+        message: 'library.remove_from_history_message'.tr(),
+        icon: Icons.history_rounded,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!context.mounted || confirmed != true) return;
+    }
+
     final success = await cubit.toggleHistory(widget.movie);
 
     if (!context.mounted) return;
@@ -144,6 +173,21 @@ class _MovieDetailsActionButtonsState extends State<MovieDetailsActionButtons> {
         await context.read<ProfileCubit>().logout();
       }
       return;
+    }
+
+    // تأكيد قبل إلغاء التقييم
+    if (_isRated) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'movie_details.remove_rating_title'.tr(),
+        message: 'movie_details.remove_rating_message'.tr(),
+        icon: Icons.star_outline_rounded,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!mounted || confirmed != true) return;
     }
 
     setState(() {

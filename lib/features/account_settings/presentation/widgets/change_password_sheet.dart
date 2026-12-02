@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:movie_discovery_app/core/routes/app_routes.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/account_settings/presentation/view_models/account_settings_cubit.dart';
@@ -44,8 +45,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
   }
 
   void _sendResetLink() {
-    final email = context.read<AccountSettingsCubit>().state.user.email;
-    context.read<ForgotPasswordCubit>().sendPasswordResetEmail(email: email);
+    Navigator.pushNamed(context, AppRoutes.forgotPasswordScreenRouteName);
   }
 
   @override
@@ -71,12 +71,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
         height: height * 0.73,
         decoration: BoxDecoration(
           color: isDark ? AppColors.bgDarkColor : AppColors.cardLightColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-          border: Border.all(
-            color: isDark
-                ? AppColors.borderDarkColor
-                : AppColors.borderLightColor,
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30.r)),
         ),
         child: SafeArea(
           top: false,
@@ -210,7 +205,15 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
                               backgroundColor: isDark
                                   ? AppColors.cardDarkColor
                                   : AppColors.borderLightColor,
-                              shape: const StadiumBorder(),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                side: BorderSide(
+                                  width: 1,
+                                  color: isDark
+                                      ? AppColors.borderDarkColor
+                                      : AppColors.borderLightColor,
+                                ),
+                              ),
                             ),
                             child: Text(
                               'common.cancel'.tr(),

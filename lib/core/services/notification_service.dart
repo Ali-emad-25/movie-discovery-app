@@ -1,30 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 /// Handles local notification initialization, scheduling, cancellation, and taps.
 class NotificationService {
-  static const _channelId = 'movie_reminders_channel';
-  static const _channelName = 'Movie Release Reminders';
-  static const _channelDescription =
+  static const String _channelId = 'movie_reminders_channel';
+  static const String _channelName = 'Movie Release Reminders';
+  static const String _channelDescription =
       'Notifications for upcoming movie release reminders';
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
   GlobalKey<NavigatorState>? _navigatorKey;
+
   bool _initialized = false;
+  int? _pendingMovieId;
 
   Future<void> init({GlobalKey<NavigatorState>? navigatorKey}) async {
-    _navigatorKey = navigatorKey;
+    _navigatorKey = navigatorKey ?? _navigatorKey;
+
     if (_initialized) return;
 
     tz_data.initializeTimeZones();
     _configureLocalTimeZone();
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
+
     const darwinSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -41,28 +48,62 @@ class NotificationService {
       onDidReceiveNotificationResponse: _onNotificationResponse,
     );
 
-    await _requestPermissions();
     _initialized = true;
+
+    await _requestPermissions();
+
+    // Keep the movie ID until the SplashScreen finishes.
+    final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+
+    if (launchDetails?.didNotificationLaunchApp ?? false) {
+      final payload = launchDetails?.notificationResponse?.payload;
+      _pendingMovieId = int.tryParse(payload ?? '');
+    }
   }
 
   Future<void> _requestPermissions() async {
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidImpl = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
     await androidImpl?.requestNotificationsPermission();
 
-    final iosImpl = _plugin.resolvePlatformSpecificImplementation<
-        IOSFlutterLocalNotificationsPlugin>();
+    final iosImpl = _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+
     await iosImpl?.requestPermissions(alert: true, badge: true, sound: true);
   }
 
   void _onNotificationResponse(NotificationResponse response) {
-    final movieId = int.tryParse(response.payload ?? '');
+    _openMovieDetails(response.payload);
+  }
+
+  void _openMovieDetails(String? payload) {
+    final movieId = int.tryParse(payload ?? '');
+
     if (movieId == null) return;
 
-    _navigatorKey?.currentState?.pushNamed(
+    final navigator = _navigatorKey?.currentState;
+
+    // If navigation is not ready, keep the notification pending.
+    if (navigator == null) {
+      _pendingMovieId = movieId;
+      return;
+    }
+
+    navigator.pushNamed(
       AppRoutes.movieDetailsRouteName,
-      arguments: movieId,
+      arguments: MovieDetailsArgs(movieId: movieId, mediaType: 'movie'),
     );
+  }
+
+  int? takePendingMovieId() {
+    final movieId = _pendingMovieId;
+    _pendingMovieId = null;
+    return movieId;
   }
 
   Future<void> scheduleReminder({
@@ -77,12 +118,14 @@ class NotificationService {
     }
 
     final now = DateTime.now();
+
     final effectiveDate = scheduledDate.isAfter(now)
         ? scheduledDate
         : now.add(const Duration(seconds: 10));
 
-    final tzDate =
-        tz.TZDateTime.now(tz.local).add(effectiveDate.difference(now));
+    final tzDate = tz.TZDateTime.now(
+      tz.local,
+    ).add(effectiveDate.difference(now));
 
     const androidDetails = AndroidNotificationDetails(
       _channelId,
@@ -128,6 +171,7 @@ class NotificationService {
 
   void _configureLocalTimeZone() {
     final offset = DateTime.now().timeZoneOffset;
+
     for (final location in tz.timeZoneDatabase.locations.values) {
       if (location.currentTimeZone.offset == offset) {
         tz.setLocalLocation(location);

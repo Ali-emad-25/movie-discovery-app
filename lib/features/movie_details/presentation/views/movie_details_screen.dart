@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/di/injection.dart';
-import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/widgets/app_custom_app_bar.dart';
+import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
+import 'package:movie_discovery_app/core/widgets/no_internet_widget.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_state.dart';
 import 'package:movie_discovery_app/features/movie_details/domain/entities/movie_details.dart';
@@ -39,16 +40,18 @@ class MovieDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<MovieDetailsCubit>(
-      create: (_) => getIt<MovieDetailsCubit>()..fetchMovieDetails(movieId),
-      child: _MovieDetailsView(mediaType: mediaType),
+      create: (_) =>
+          getIt<MovieDetailsCubit>()..fetchMovieDetails(movieId, mediaType),
+      child: _MovieDetailsView(movieId: movieId, mediaType: mediaType),
     );
   }
 }
 
 class _MovieDetailsView extends StatefulWidget {
+  final int movieId;
   final String mediaType;
 
-  const _MovieDetailsView({required this.mediaType});
+  const _MovieDetailsView({required this.movieId, required this.mediaType});
 
   @override
   State<_MovieDetailsView> createState() => _MovieDetailsViewState();
@@ -91,6 +94,21 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
 
     final wasFavorite = cubit.state.isFavorite(movie.id, movie.mediaType);
 
+    // تأكيد قبل الحذف من المفضلة فقط
+    if (wasFavorite) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'library.remove_from_favorites_title'.tr(),
+        message: 'library.remove_from_favorites_message'.tr(),
+        icon: Icons.favorite_border_rounded,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!context.mounted || confirmed != true) return;
+    }
+
     final success = await cubit.toggleFavorite(movie);
 
     if (!context.mounted) return;
@@ -131,10 +149,6 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
 
     final bgColor = isDark ? const Color(0xFF0F131D) : const Color(0xFFF8FAFC);
 
-    final textColor = isDark
-        ? AppColors.textDarkColor
-        : AppColors.textLightColor;
-
     return BlocBuilder<MovieDetailsCubit, MovieDetailsState>(
       builder: (context, state) {
         if (state is MovieDetailsLoading) {
@@ -150,49 +164,14 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
             appBar: AppCustomAppBar(
               title: 'movie_details.title'.tr(),
               icon: Icons.movie,
-              bgColor: bgColor,
-              textColor: textColor,
             ),
-            body: Center(
-              child: Padding(
-                padding: EdgeInsets.all(24.r),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.error_outline_rounded,
-                      color: AppColors.errorLightColor,
-                      size: 48.sp,
-                    ),
-                    SizedBox(height: 14.h),
-                    Text(
-                      state.message,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 16.h),
-                    ElevatedButton(
-                      onPressed: () {
-                        final screen = context
-                            .findAncestorWidgetOfExactType<
-                              MovieDetailsScreen
-                            >();
-
-                        if (screen != null) {
-                          context.read<MovieDetailsCubit>().fetchMovieDetails(
-                            screen.movieId,
-                          );
-                        }
-                      },
-                      child: Text('common.retry'.tr()),
-                    ),
-                  ],
-                ),
-              ),
+            body: NoInternetWidget(
+              onRetry: () async {
+                await context.read<MovieDetailsCubit>().fetchMovieDetails(
+                  widget.movieId,
+                  widget.mediaType,
+                );
+              },
             ),
           );
         }
@@ -205,8 +184,6 @@ class _MovieDetailsViewState extends State<_MovieDetailsView> {
             appBar: AppCustomAppBar(
               title: 'movie_details.title'.tr(),
               icon: Icons.movie,
-              bgColor: bgColor,
-              textColor: textColor,
             ),
             body: ListView(
               padding: EdgeInsets.only(bottom: 32.h),

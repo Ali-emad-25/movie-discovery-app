@@ -6,14 +6,13 @@ import 'package:movie_discovery_app/features/movie_details/presentation/view_mod
 class MovieDetailsCubit extends Cubit<MovieDetailsState> {
   final GetMovieDetailsUseCase getMovieDetailsUseCase;
 
-  MovieDetailsCubit({
-    required this.getMovieDetailsUseCase,
-  }) : super(const MovieDetailsInitial());
+  MovieDetailsCubit({required this.getMovieDetailsUseCase})
+    : super(const MovieDetailsInitial());
 
-  Future<void> fetchMovieDetails(int movieId) async {
+  Future<void> fetchMovieDetails(int movieId, String mediaType) async {
     emit(const MovieDetailsLoading());
 
-    final result = await getMovieDetailsUseCase(movieId);
+    final result = await getMovieDetailsUseCase(movieId, mediaType);
 
     switch (result) {
       case ApiSuccess(:final data):
@@ -23,4 +22,3 @@ class MovieDetailsCubit extends Cubit<MovieDetailsState> {
     }
   }
 }
-

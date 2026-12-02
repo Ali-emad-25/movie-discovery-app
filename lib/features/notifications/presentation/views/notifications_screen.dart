@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/widgets/app_custom_app_bar.dart';
 import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
@@ -89,8 +90,6 @@ class NotificationsScreen extends StatelessWidget {
       appBar: AppCustomAppBar(
         title: 'notifications.title',
         icon: Icons.notifications_none_rounded,
-        bgColor: bgColor,
-        textColor: textColor,
       ),
       body: BlocBuilder<NotificationsCubit, NotificationsState>(
         builder: (context, state) {
@@ -246,11 +245,16 @@ class NotificationsScreen extends StatelessWidget {
                         onDismissed: () => context
                             .read<NotificationsCubit>()
                             .cancelReminder(reminder.movieId),
+
                         onViewMovie: () => Navigator.pushNamed(
                           context,
                           AppRoutes.movieDetailsRouteName,
-                          arguments: reminder.movieId,
+                          arguments: MovieDetailsArgs(
+                            movieId: reminder.movieId,
+                            mediaType: reminder.mediaType,
+                          ),
                         ),
+
                         onPickTime: () => _pickCustomTime(context, reminder),
                       );
                     },

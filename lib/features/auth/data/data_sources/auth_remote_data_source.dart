@@ -28,4 +28,6 @@ abstract class AuthRemoteDataSource {
   Future<UserCredential> continueAsGuest();
 
   Future<UserCredential> signInWithGoogle();
+
+  Future<void> updateDisplayName(String displayName);
 }

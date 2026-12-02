@@ -1,12 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:movie_discovery_app/core/errors/failures.dart';
 import 'package:movie_discovery_app/core/errors/firebase_auth_error_handler.dart';
 import 'package:movie_discovery_app/core/network/api_result.dart';
-
 import 'package:movie_discovery_app/features/auth/data/data_sources/auth_remote_data_source.dart';
 import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
 import 'package:movie_discovery_app/features/auth/domain/repositories/auth_repository.dart';
-import 'package:movie_discovery_app/core/errors/failures.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
@@ -160,12 +159,25 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<ApiResult<void>> updateDisplayName(String displayName) async {
+    try {
+      await remoteDataSource.updateDisplayName(displayName.trim());
+      return const ApiSuccess(null);
+    } on fb.FirebaseAuthException catch (e) {
+      return ApiError(FirebaseAuthErrorHandler.handle(e));
+    } catch (_) {
+      return const ApiError(UnknownFailure());
+    }
+  }
+
   User _mapUser(fb.User user) {
     return User(
       id: user.uid,
       email: user.email ?? '',
-      displayName: user.displayName ?? '',
+      displayName: user.displayName,
       photoUrl: user.photoURL,
+      localPhotoPath: null,
       isGuest: user.isAnonymous,
     );
   }

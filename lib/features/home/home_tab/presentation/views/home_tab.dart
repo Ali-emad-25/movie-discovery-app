@@ -4,7 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
+import 'package:movie_discovery_app/core/widgets/no_internet_widget.dart';
 import 'package:movie_discovery_app/features/cast_details/presentation/views/cast_details_screen.dart';
 import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_state.dart';
 import 'package:movie_discovery_app/features/home/home_screen.dart';
@@ -39,26 +41,22 @@ class _HomeViewBody extends StatelessWidget {
     Navigator.pushNamed(
       context,
       AppRoutes.movieDetailsRouteName,
-      arguments: movie.id,
+      arguments: MovieDetailsArgs(
+        movieId: movie.id,
+        mediaType: movie.mediaType,
+      ),
     );
   }
 
   void _showPersonDetails(BuildContext context, Person person) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => CastDetailsScreen(personId: person.id),
-      ),
+      MaterialPageRoute(builder: (_) => CastDetailsScreen(personId: person.id)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark
-        ? AppColors.textDarkColor
-        : AppColors.textLightColor;
-
     return BlocBuilder<HomeCubit, HomeState>(
       builder: (context, state) {
         if (state is HomeLoading) {
@@ -66,35 +64,10 @@ class _HomeViewBody extends StatelessWidget {
         }
 
         if (state is HomeError) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.all(24.r),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.error_outline_rounded,
-                    color: AppColors.errorLightColor,
-                    size: 48.sp,
-                  ),
-                  SizedBox(height: 14.h),
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: textColor,
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  ElevatedButton(
-                    onPressed: () => context.read<HomeCubit>().fetchHomeData(),
-                    child: Text('common.retry'.tr()),
-                  ),
-                ],
-              ),
-            ),
+          return NoInternetWidget(
+            onRetry: () async {
+              await context.read<HomeCubit>().fetchHomeData();
+            },
           );
         }
 

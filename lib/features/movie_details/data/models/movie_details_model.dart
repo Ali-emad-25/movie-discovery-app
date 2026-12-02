@@ -29,7 +29,8 @@ class MovieDetailsModel extends MovieDetails {
 
   factory MovieDetailsModel.fromJson(Map<String, dynamic> json) {
     // Parse genres
-    final genresList = (json['genres'] as List<dynamic>?)
+    final genresList =
+        (json['genres'] as List<dynamic>?)
             ?.map((g) => (g as Map<String, dynamic>)['name'] as String? ?? '')
             .where((name) => name.isNotEmpty)
             .toList() ??
@@ -40,7 +41,8 @@ class MovieDetailsModel extends MovieDetails {
     final castJson = creditsJson != null
         ? creditsJson['cast'] as List<dynamic>?
         : null;
-    final castList = castJson
+    final castList =
+        castJson
             ?.map((c) => CastModel.fromJson(c as Map<String, dynamic>))
             .toList() ??
         const [];
@@ -73,16 +75,23 @@ class MovieDetailsModel extends MovieDetails {
     // Parse collection
     String? collectionName;
     if (json['belongs_to_collection'] != null) {
-      collectionName = (json['belongs_to_collection']
-          as Map<String, dynamic>)['name'] as String?;
+      collectionName =
+          (json['belongs_to_collection'] as Map<String, dynamic>)['name']
+              as String?;
     }
 
     // Parse similar movies
     final similarJson = json['similar'] != null
         ? (json['similar'] as Map<String, dynamic>)['results'] as List<dynamic>?
         : null;
-    final similarList = similarJson
-            ?.map((m) => MovieModel.fromJson(m as Map<String, dynamic>))
+    final similarList =
+        similarJson
+            ?.map(
+              (m) => MovieModel.fromJson(
+                m as Map<String, dynamic>,
+                defaultMediaType: json['name'] != null ? 'tv' : 'movie',
+              ),
+            )
             .toList() ??
         const [];
 
@@ -139,10 +148,12 @@ class MovieDetailsModel extends MovieDetails {
       backdropPath: json['backdrop_path'] as String?,
       voteAverage: (json['vote_average'] as num?)?.toDouble() ?? 0.0,
       voteCount: json['vote_count'] as int? ?? 0,
-      releaseDate: json['release_date'] as String? ??
+      releaseDate:
+          json['release_date'] as String? ??
           json['first_air_date'] as String? ??
           '',
-      runtime: (json['runtime'] as int?) ??
+      runtime:
+          (json['runtime'] as int?) ??
           ((json['episode_run_time'] as List<dynamic>?)?.isNotEmpty == true
               ? (json['episode_run_time'] as List<dynamic>).first as int
               : 0),

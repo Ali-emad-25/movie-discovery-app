@@ -4,7 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 
 class GuestView extends StatefulWidget {
-  final VoidCallback onLogin;
+  final Future<void> Function() onLogin;
 
   const GuestView({super.key, required this.onLogin});
 
@@ -15,14 +15,22 @@ class GuestView extends StatefulWidget {
 class _GuestViewState extends State<GuestView> {
   bool _isLoading = false;
 
-  void _handleLogin() {
+  Future<void> _handleLogin() async {
     if (_isLoading) return;
 
     setState(() {
       _isLoading = true;
     });
 
-    widget.onLogin();
+    try {
+      await widget.onLogin();
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -81,7 +89,7 @@ class _GuestViewState extends State<GuestView> {
 
             SizedBox(
               width: double.infinity,
-              height: 48.h,
+              height: 45.h,
               child: ElevatedButton(
                 onPressed: _isLoading ? null : _handleLogin,
                 style: ElevatedButton.styleFrom(

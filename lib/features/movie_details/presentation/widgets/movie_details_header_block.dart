@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,20 +7,22 @@ import 'package:movie_discovery_app/features/movie_details/domain/entities/movie
 class MovieDetailsHeaderBlock extends StatelessWidget {
   final MovieDetails movie;
 
-  const MovieDetailsHeaderBlock({
-    super.key,
-    required this.movie,
-  });
+  const MovieDetailsHeaderBlock({super.key, required this.movie});
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? AppColors.textDarkColor : AppColors.textLightColor;
-    final secondaryTextColor =
-        isDark ? AppColors.secondaryTextDarkColor : AppColors.secondaryTextLightColor;
+    final textColor = isDark
+        ? AppColors.textDarkColor
+        : AppColors.textLightColor;
+    final secondaryTextColor = isDark
+        ? AppColors.secondaryTextDarkColor
+        : AppColors.secondaryTextLightColor;
     final pillBg = isDark ? const Color(0xFF171B26) : Colors.white;
     final chipBg = isDark ? const Color(0xFF1E2230) : const Color(0xFFE2E8F0);
-    final borderColor = isDark ? const Color(0xFF2A2F42) : const Color(0xFFCBD5E1);
+    final borderColor = isDark
+        ? const Color(0xFF2A2F42)
+        : const Color(0xFFCBD5E1);
     final lang = context.locale.languageCode;
 
     return Padding(
@@ -75,41 +76,40 @@ class MovieDetailsHeaderBlock extends StatelessWidget {
                   border: Border.all(color: borderColor),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.25 : 0.05,
+                      ),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                child: Directionality(
-                  textDirection: ui.TextDirection.ltr,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.star_rounded,
-                        color: const Color(0xFFFFC107),
-                        size: 16.sp,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.star_rounded,
+                      color: const Color(0xFFFFC107),
+                      size: 16.sp,
+                    ),
+                    SizedBox(width: 4.w),
+                    Text(
+                      movie.ratingFormatted,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                        color: textColor,
                       ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        movie.ratingFormatted,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
-                        ),
+                    ),
+                    Text(
+                      '/10',
+                      style: TextStyle(
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w600,
+                        color: secondaryTextColor,
                       ),
-                      Text(
-                        '/10',
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
-                          color: secondaryTextColor,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -124,7 +124,10 @@ class MovieDetailsHeaderBlock extends StatelessWidget {
             children: [
               ...movie.genres.map(
                 (genre) => Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: chipBg,
                     borderRadius: BorderRadius.circular(9999.r),
@@ -135,7 +138,9 @@ class MovieDetailsHeaderBlock extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w500,
-                      color: isDark ? const Color(0xFFDFE2F1) : const Color(0xFF334155),
+                      color: isDark
+                          ? const Color(0xFFDFE2F1)
+                          : const Color(0xFF334155),
                     ),
                   ),
                 ),
@@ -143,7 +148,10 @@ class MovieDetailsHeaderBlock extends StatelessWidget {
               if (movie.collectionName != null &&
                   movie.collectionName!.isNotEmpty)
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 6.h,
+                  ),
                   decoration: BoxDecoration(
                     color: pillBg,
                     borderRadius: BorderRadius.circular(9999.r),
@@ -165,4 +173,3 @@ class MovieDetailsHeaderBlock extends StatelessWidget {
     );
   }
 }
-

@@ -1,25 +1,16 @@
 import 'package:movie_discovery_app/features/account_settings/domain/entities/account_profile.dart';
 
 class AccountProfileModel extends AccountProfile {
-  const AccountProfileModel({
-    required super.userId,
-    required super.displayName,
-    required super.email,
-    super.photoUrl,
-  });
+  const AccountProfileModel({required super.userId, super.localPhotoPath});
 
-  factory AccountProfileModel.fromMap(Map<String, Object?> map) =>
-      AccountProfileModel(
-        userId: map['user_id']! as String,
-        displayName: map['display_name']! as String,
-        email: map['email']! as String,
-        photoUrl: map['photo_url'] as String?,
-      );
+  factory AccountProfileModel.fromMap(Map<String, Object?> map) {
+    return AccountProfileModel(
+      userId: map['id'] as String,
+      localPhotoPath: map['local_photo_path'] as String?,
+    );
+  }
 
-  Map<String, Object?> toMap() => {
-    'user_id': userId,
-    'display_name': displayName,
-    'email': email,
-    'photo_url': photoUrl,
-  };
+  Map<String, Object?> toMap() {
+    return {'id': userId, 'local_photo_path': localPhotoPath};
+  }
 }

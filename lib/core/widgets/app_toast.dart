@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:movie_discovery_app/core/utils/app_colors.dart';
 
 enum ToastType { success, error }
 
@@ -18,8 +19,8 @@ class AppToast {
       gravity: ToastGravity.TOP,
       timeInSecForIosWeb: duration.inSeconds,
       backgroundColor: isSuccess
-          ? const Color(0xFF16A34A)
-          : const Color(0xFFDC2626),
+          ? AppColors.primaryColor
+          : AppColors.errorLightColor,
       textColor: Colors.white,
       fontSize: 14,
     );

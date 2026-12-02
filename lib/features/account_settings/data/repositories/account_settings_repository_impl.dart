@@ -13,7 +13,8 @@ class AccountSettingsRepositoryImpl implements AccountSettingsRepository {
   @override
   Future<ApiResult<AccountProfile?>> getProfile(String userId) async {
     try {
-      return ApiSuccess(await localDataSource.getProfile(userId));
+      final profile = await localDataSource.getProfile(userId);
+      return ApiSuccess(profile);
     } catch (_) {
       return const ApiError(DatabaseFailure());
     }
@@ -24,22 +25,18 @@ class AccountSettingsRepositoryImpl implements AccountSettingsRepository {
     try {
       final model = AccountProfileModel(
         userId: profile.userId,
-        displayName: profile.displayName,
-        email: profile.email,
-        photoUrl: profile.photoUrl,
+        localPhotoPath: profile.localPhotoPath,
       );
-      await localDataSource.saveProfile(model);
-      return ApiSuccess(model);
-    } catch (_) {
-      return const ApiError(DatabaseFailure());
-    }
-  }
 
-  @override
-  Future<ApiResult<void>> deleteProfile(String userId) async {
-    try {
-      await localDataSource.deleteProfile(userId);
-      return const ApiSuccess(null);
+      await localDataSource.saveProfile(model);
+
+      final savedProfile = await localDataSource.getProfile(profile.userId);
+
+      if (savedProfile == null) {
+        return const ApiError(DatabaseFailure());
+      }
+
+      return ApiSuccess(savedProfile);
     } catch (_) {
       return const ApiError(DatabaseFailure());
     }

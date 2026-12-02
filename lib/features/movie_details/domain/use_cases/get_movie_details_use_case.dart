@@ -7,8 +7,7 @@ class GetMovieDetailsUseCase {
 
   const GetMovieDetailsUseCase(this.repository);
 
-  Future<ApiResult<MovieDetails>> call(int movieId) {
-    return repository.getMovieDetails(movieId);
+  Future<ApiResult<MovieDetails>> call(int movieId, String mediaType) {
+    return repository.getMovieDetails(movieId, mediaType);
   }
 }
-

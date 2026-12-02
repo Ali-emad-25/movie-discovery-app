@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
+import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
+import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
 import 'package:movie_discovery_app/features/home/home_tab/presentation/widgets/top_rated_card.dart';
@@ -31,6 +34,54 @@ class _LibraryTabState extends State<LibraryTab> {
       if (!mounted) return;
       context.read<LibraryCubit>().loadItems();
     });
+  }
+
+  // Confirm before removing an item
+  Future<bool> _confirmRemoveItem(LibraryItem item) async {
+    final title = switch (item.category) {
+      LibraryCategory.watchlist => 'library.remove_from_watchlist_title'.tr(),
+      LibraryCategory.history => 'library.remove_from_history_title'.tr(),
+      LibraryCategory.favorites => 'library.remove_from_favorites_title'.tr(),
+    };
+
+    final message = switch (item.category) {
+      LibraryCategory.watchlist => 'library.remove_from_watchlist_message'.tr(),
+      LibraryCategory.history => 'library.remove_from_history_message'.tr(),
+      LibraryCategory.favorites => 'library.remove_from_favorites_message'.tr(),
+    };
+
+    final icon = switch (item.category) {
+      LibraryCategory.watchlist => Icons.bookmark_remove_outlined,
+      LibraryCategory.history => Icons.history_rounded,
+      LibraryCategory.favorites => Icons.favorite_border_rounded,
+    };
+
+    final confirmed = await AppDialog.show(
+      context: context,
+      title: title,
+      message: message,
+      icon: icon,
+      confirmText: 'common.remove'.tr(),
+      cancelText: 'common.cancel'.tr(),
+      isDestructive: true,
+    );
+
+    return mounted && confirmed == true;
+  }
+
+  // Remove item and show toast
+  void _removeLibraryItem(LibraryItem item) {
+    context.read<LibraryCubit>().removeItem(item);
+
+    if (!mounted) return;
+
+    final message = switch (item.category) {
+      LibraryCategory.watchlist => 'movie_details.removed_from_watchlist'.tr(),
+      LibraryCategory.history => 'movie_details.removed_from_history'.tr(),
+      LibraryCategory.favorites => 'library.removed_from_favorites'.tr(),
+    };
+
+    AppToast.error(context, message: message);
   }
 
   @override
@@ -190,7 +241,9 @@ class _LibraryTabState extends State<LibraryTab> {
 
     return Expanded(
       child: GestureDetector(
-        onTap: () => context.read<LibraryCubit>().changeFilter(filter),
+        onTap: () {
+          context.read<LibraryCubit>().changeFilter(filter);
+        },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -268,9 +321,15 @@ class _LibraryTabState extends State<LibraryTab> {
               alignment: AlignmentDirectional.centerEnd,
               isDark: isDark,
             ),
+
+            // Ask for confirmation before completing the swipe.
+            confirmDismiss: (_) => _confirmRemoveItem(item),
+
+            // Remove only after the user confirms.
             onDismissed: (_) {
-              context.read<LibraryCubit>().removeItem(item);
+              _removeLibraryItem(item);
             },
+
             child: TopRatedCard(
               movie: movie,
               localPosterPath: item.localPosterPath,
@@ -278,7 +337,10 @@ class _LibraryTabState extends State<LibraryTab> {
                 Navigator.pushNamed(
                   context,
                   AppRoutes.movieDetailsRouteName,
-                  arguments: movie.id,
+                  arguments: MovieDetailsArgs(
+                    movieId: movie.id,
+                    mediaType: movie.mediaType,
+                  ),
                 );
               },
             ),

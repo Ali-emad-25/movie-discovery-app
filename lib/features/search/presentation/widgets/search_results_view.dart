@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
+import 'package:movie_discovery_app/core/routes/route_args/movie_details_args.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/features/home/home_tab/presentation/widgets/top_rated_card.dart';
 import 'package:movie_discovery_app/features/search/domain/entities/search_item.dart';
@@ -101,7 +102,12 @@ class SearchResultsView extends StatelessWidget {
                     Navigator.pushNamed(
                       context,
                       AppRoutes.movieDetailsRouteName,
-                      arguments: item.id,
+                      arguments: MovieDetailsArgs(
+                        movieId: item.id,
+                        mediaType: item.type == SearchItemType.tv
+                            ? 'tv'
+                            : 'movie',
+                      ),
                     );
                   },
                 ),

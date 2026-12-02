@@ -36,10 +36,12 @@
     "email_already_in_use": "This email is already in use",
     "operation_not_allowed": "This sign-in method is not enabled",
     "too_many_requests": "Too many attempts. Please try again later",
+    "google_sign_in_cancelled": "Google sign-in was cancelled",
     "guest": "Guest",
     "forgot_password_title": "Reset Password",
     "forgot_password_description": "Enter your email address and we will send you a link to reset your password.",
     "send_reset_link": "Send Reset Link",
+    "back": "Back",
     "back_to_login": "Back to Login",
     "reset_link_sent": "Reset Link Sent",
     "reset_link_sent_description": "We have sent an email to:",
@@ -108,13 +110,25 @@
     "home": "Home",
     "profile": "Profile"
   },
-
   "common": {
     "login": "Login",
     "cancel": "Cancel",
+    "remove": "Remove",
     "close": "Close",
     "coming_soon": "Coming Soon",
-    "retry": "Retry"
+    "retry": "Retry",
+    "try_again": "Try Again",
+    "no_internet_title": "No Internet Connection",
+    "no_internet_message": "Please check your internet connection and try again.",
+    "go_to_library": "Go to Library",
+    "error": "Something went wrong. Please try again."
+  },
+  "search": {
+    "title": "Search",
+    "hint": "Search",
+    "connection_hint": "Check your connection and try again.",
+    "no_results": "No Results Found",
+    "clear_search": "Clear Search"
   },
   "home": {
     "search_placeholder": "Search movies, actors, directors...",
@@ -221,6 +235,14 @@
     "removed_from_favorites": "Removed from favorites",
     "favorite_load_error": "Couldn't load favorites. Please try again.",
     "favorite_action_error": "Something went wrong. Please try again.",
+    "remove_from_watchlist_title": "Remove from Watchlist?",
+    "remove_from_watchlist_message": "Are you sure you want to remove this item from your Watchlist?",
+    "remove_from_favorites_title": "Remove from Favorites?",
+    "remove_from_favorites_message": "Are you sure you want to remove this item from your Favorites?",
+    "remove_from_history_title": "Remove from History?",
+    "remove_from_history_message": "Are you sure you want to remove this item from your viewing History?",
+    "remove_rating_title": "Remove Rating?",
+    "remove_rating_message": "Are you sure you want to remove your rating?",
     "watchlist": "Watchlist",
     "history": "History",
     "favorites": "Favorites",
@@ -269,5 +291,31 @@
     "load_error": "Couldn't load your library. Please try again.",
     "guest_title": "Your Library Awaits You",
     "guest_message": "Sign in an account to save your favorite movies and shows, and keep track of what you watch."
+  },
+  "cast_details": {
+    "title": "Cast Details",
+    "overview": "Overview",
+    "movies": "Movies",
+    "tv_shows": "TV Shows",
+    "biography": "BIOGRAPHY",
+    "no_biography": "No biography available.",
+    "read_less": "Read Less",
+    "read_more": "Read More",
+    "rating": "RATING",
+    "known_for": "KNOWN FOR",
+    "credits": "Credits",
+    "most_known_for": "KNOWN FOR",
+    "show_less": "Show Less",
+    "see_all": "See All",
+    "no_credits": "No credits available.",
+    "born": "BORN",
+    "years": "{} years",
+    "years_old": "{} years old",
+    "unknown": "Unknown",
+    "try_again": "Try Again",
+    "actor": "Actor",
+    "director": "Director",
+    "writer": "Writer",
+    "producer": "Producer"
   }
 }

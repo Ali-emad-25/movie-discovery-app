@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,9 +8,6 @@ import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
 import 'package:movie_discovery_app/core/utils/app_assets.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
-import 'package:movie_discovery_app/features/auth/domain/entities/user.dart';
-import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
-import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
 import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_cubit.dart';
 import 'package:movie_discovery_app/features/discover/presentation/view_models/discover_state.dart';
 import 'package:movie_discovery_app/features/discover/presentation/views/discover_tab.dart';
@@ -17,6 +16,7 @@ import 'package:movie_discovery_app/features/library/presentation/views/library_
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_state.dart';
 import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_cubit.dart';
+import 'package:movie_discovery_app/features/profile/presentation/view_models/profile_state.dart';
 import 'package:movie_discovery_app/features/profile/presentation/views/profile_tab.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -56,6 +56,12 @@ class HomeScreenState extends State<HomeScreen> {
       _currentIndex = 1;
     });
     _discoverCubit.fetchDiscoverData(type: type, filter: filter);
+  }
+
+  void switchToLibrary() {
+    setState(() {
+      _currentIndex = 2;
+    });
   }
 
   late final List<Widget> _screens = [
@@ -147,34 +153,43 @@ class HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             SizedBox(width: 18.w),
-            BlocBuilder<AuthCubit, AuthState>(
+            BlocBuilder<ProfileCubit, ProfileState>(
               builder: (context, state) {
                 final user = switch (state) {
-                  AuthSuccess(user: final user) => user,
-                  AuthLoginSuccess(user: final user) => user,
-                  _ => const User.guest(),
+                  ProfileSuccess(user: final user) => user,
+                  _ => null,
                 };
 
                 return CircleAvatar(
                   radius: 18.r,
                   backgroundColor: colors.primary,
-                  child:
-                      user.isGuest ||
-                          user.photoUrl == null ||
-                          user.photoUrl!.isEmpty
-                      ? avatar
-                      : ClipOval(
-                          child: Image.network(
+                  child: ClipOval(
+                    child:
+                        user?.localPhotoPath != null &&
+                            user!.localPhotoPath!.isNotEmpty
+                        ? Image.file(
+                            File(user.localPhotoPath!),
+                            width: 36.r,
+                            height: 36.r,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => avatar,
+                          )
+                        : user != null &&
+                              !user.isGuest &&
+                              user.photoUrl != null &&
+                              user.photoUrl!.isNotEmpty
+                        ? Image.network(
                             user.photoUrl!,
-                            width: 60.w,
-                            height: 60.h,
+                            width: 36.r,
+                            height: 36.r,
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) => avatar,
                             loadingBuilder: (_, child, progress) {
                               return progress == null ? child : avatar;
                             },
-                          ),
-                        ),
+                          )
+                        : avatar,
+                  ),
                 );
               },
             ),

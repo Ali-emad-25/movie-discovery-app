@@ -2,9 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/utils/genre_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
 import 'package:movie_discovery_app/features/home/home_tab/presentation/widgets/home_section_header.dart';
 import 'package:movie_discovery_app/features/notifications/presentation/view_models/notifications_cubit.dart';
@@ -64,29 +64,26 @@ class _UpcomingCard extends StatelessWidget {
   final Movie movie;
   final VoidCallback? onTap;
 
-  const _UpcomingCard({
-    required this.movie,
-    this.onTap,
-  });
+  const _UpcomingCard({required this.movie, this.onTap});
 
   Future<void> _toggleReminder(BuildContext context) async {
     final added = await context.read<NotificationsCubit>().toggleReminder(
-          movieId: movie.id,
-          title: movie.title,
-          posterPath: movie.posterPath,
-          releaseDate: movie.releaseDate,
-          notificationTitle: '${movie.title} — ${'notifications.reminder_title'.tr()}',
-          notificationBody: 'notifications.reminder_body'.tr(),
-        );
+      movieId: movie.id,
+      title: movie.title,
+      posterPath: movie.posterPath,
+      releaseDate: movie.releaseDate,
+      notificationTitle:
+          '${movie.title} — ${'notifications.reminder_title'.tr()}',
+      notificationBody: 'notifications.reminder_body'.tr(),
+    );
+
     if (added == null) return;
 
-    Fluttertoast.showToast(
-      msg: added ? 'home.reminder_set'.tr() : 'notifications.reminder_cancelled'.tr(),
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: const Color(0xFF171B26),
-      textColor: Colors.white,
-    );
+    if (added) {
+      AppToast.success(context, message: 'home.reminder_set'.tr());
+    } else {
+      AppToast.error(context, message: 'notifications.reminder_cancelled'.tr());
+    }
   }
 
   String _formatReleaseDate(String dateStr) {
@@ -94,8 +91,18 @@ class _UpcomingCard extends StatelessWidget {
     try {
       final date = DateTime.parse(dateStr);
       final months = [
-        'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
-        'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+        'JAN',
+        'FEB',
+        'MAR',
+        'APR',
+        'MAY',
+        'JUN',
+        'JUL',
+        'AUG',
+        'SEP',
+        'OCT',
+        'NOV',
+        'DEC',
       ];
       return '${months[date.month - 1]} ${date.year}';
     } catch (_) {
@@ -107,10 +114,15 @@ class _UpcomingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = isDark ? const Color(0xFF171B26) : Colors.white;
-    final borderColor = isDark ? const Color(0xFF262A35) : const Color(0xFFE2E8F0);
-    final textColor = isDark ? AppColors.textDarkColor : AppColors.textLightColor;
-    final secondaryTextColor =
-        isDark ? AppColors.secondaryTextDarkColor : AppColors.secondaryTextLightColor;
+    final borderColor = isDark
+        ? const Color(0xFF262A35)
+        : const Color(0xFFE2E8F0);
+    final textColor = isDark
+        ? AppColors.textDarkColor
+        : AppColors.textLightColor;
+    final secondaryTextColor = isDark
+        ? AppColors.secondaryTextDarkColor
+        : AppColors.secondaryTextLightColor;
     final lang = context.locale.languageCode;
     final genre = GenreHelper.getGenreNames(
       movie.genreIds,
@@ -143,11 +155,12 @@ class _UpcomingCard extends StatelessWidget {
               height: 116.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12.r),
-                color: isDark ? const Color(0xFF1F2432) : const Color(0xFFE2E8F0),
+                color: isDark
+                    ? const Color(0xFF1F2432)
+                    : const Color(0xFFE2E8F0),
               ),
               clipBehavior: Clip.antiAlias,
-              child: movie.posterPath != null &&
-                      movie.posterPath!.isNotEmpty
+              child: movie.posterPath != null && movie.posterPath!.isNotEmpty
                   ? Image.network(
                       movie.posterUrl,
                       fit: BoxFit.cover,
@@ -166,7 +179,10 @@ class _UpcomingCard extends StatelessWidget {
                 children: [
                   // Month/Year Pill
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 8.w,
+                      vertical: 3.h,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFD2BBFF).withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(6.r),
@@ -197,9 +213,7 @@ class _UpcomingCard extends StatelessWidget {
                   // Type • Genre
                   Text(
                     [
-                      movie.isTvShow
-                          ? 'home.tv_show'.tr()
-                          : 'home.movie'.tr(),
+                      movie.isTvShow ? 'home.tv_show'.tr() : 'home.movie'.tr(),
                       if (genre.isNotEmpty) genre,
                     ].join(' • '),
                     maxLines: 1,
@@ -213,7 +227,8 @@ class _UpcomingCard extends StatelessWidget {
                   // Remind Me Button (reactive to sqflite NotificationsCubit)
                   BlocBuilder<NotificationsCubit, NotificationsState>(
                     builder: (context, state) {
-                      final isReminderSet = state is NotificationsLoaded &&
+                      final isReminderSet =
+                          state is NotificationsLoaded &&
                           state.isReminderSet(movie.id);
 
                       return GestureDetector(
@@ -227,8 +242,8 @@ class _UpcomingCard extends StatelessWidget {
                             color: isReminderSet
                                 ? AppColors.primaryColor
                                 : (isDark
-                                    ? const Color(0xFF313540)
-                                    : const Color(0xFFE2E8F0)),
+                                      ? const Color(0xFF313540)
+                                      : const Color(0xFFE2E8F0)),
                             borderRadius: BorderRadius.circular(9999.r),
                           ),
                           child: Row(
@@ -241,7 +256,9 @@ class _UpcomingCard extends StatelessWidget {
                                 size: 13.sp,
                                 color: isReminderSet
                                     ? Colors.white
-                                    : (isDark ? Colors.white : AppColors.textLightColor),
+                                    : (isDark
+                                          ? Colors.white
+                                          : AppColors.textLightColor),
                               ),
                               SizedBox(width: 4.w),
                               Text(
@@ -251,7 +268,9 @@ class _UpcomingCard extends StatelessWidget {
                                   fontWeight: FontWeight.w600,
                                   color: isReminderSet
                                       ? Colors.white
-                                      : (isDark ? Colors.white : AppColors.textLightColor),
+                                      : (isDark
+                                            ? Colors.white
+                                            : AppColors.textLightColor),
                                 ),
                               ),
                             ],

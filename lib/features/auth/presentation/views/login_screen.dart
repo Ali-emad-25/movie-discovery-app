@@ -1,19 +1,16 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:easy_localization/easy_localization.dart';
-
 import 'package:movie_discovery_app/core/routes/app_routes.dart';
 import 'package:movie_discovery_app/core/utils/settings_cubit.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
-
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_cubit.dart';
 import 'package:movie_discovery_app/features/auth/presentation/view_models/auth_state.dart';
-
 import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_header.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_text_field.dart';
-import 'package:movie_discovery_app/features/auth/presentation/widgets/second_btn.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/main_btn.dart';
+import 'package:movie_discovery_app/features/auth/presentation/widgets/second_btn.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/text_btn.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -160,11 +157,6 @@ class _LoginScreenState extends State<LoginScreen> {
                             }
 
                             if (!context.mounted) return;
-
-                            AppToast.success(
-                              context,
-                              message: 'auth.login_success'.tr(),
-                            );
 
                             Navigator.pushNamedAndRemoveUntil(
                               context,

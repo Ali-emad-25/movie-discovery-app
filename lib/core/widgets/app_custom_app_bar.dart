@@ -6,19 +6,17 @@ import 'package:movie_discovery_app/core/utils/app_colors.dart';
 class AppCustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final IconData icon;
-  final Color bgColor;
-  final Color textColor;
 
-  const AppCustomAppBar({
-    super.key,
-    required this.title,
-    required this.icon,
-    required this.bgColor,
-    required this.textColor,
-  });
+  const AppCustomAppBar({super.key, required this.title, required this.icon});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF0F131D) : const Color(0xFFF8FAFC);
+    final textColor = isDark
+        ? AppColors.textDarkColor
+        : AppColors.textLightColor;
+
     return AppBar(
       backgroundColor: bgColor,
       elevation: 0,

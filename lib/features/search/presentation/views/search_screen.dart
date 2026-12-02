@@ -1,9 +1,11 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/di/injection.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/widgets/app_custom_app_bar.dart';
+import 'package:movie_discovery_app/core/widgets/no_internet_widget.dart';
 import 'package:movie_discovery_app/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:movie_discovery_app/features/cast_details/presentation/views/cast_details_screen.dart';
 import 'package:movie_discovery_app/features/search/domain/entities/search_item.dart';
@@ -34,8 +36,7 @@ class _SearchScreenBody extends StatefulWidget {
 class _SearchScreenBodyState extends State<_SearchScreenBody> {
   late final TextEditingController _controller;
 
-  bool get _isArabic => Localizations.localeOf(context).languageCode == 'ar';
-  String _t(String en, String ar) => _isArabic ? ar : en;
+  bool get _isArabic => context.locale.languageCode == 'ar';
 
   @override
   void initState() {
@@ -62,6 +63,7 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
 
   void _openFilters() {
     final cubit = context.read<SearchCubit>();
+
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -84,21 +86,18 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     final bgColor = isDark ? AppColors.bgDarkColor : AppColors.bgLightColor;
+
     final primaryColor = isDark
         ? AppColors.primaryTextDarkColor
         : AppColors.primaryColor;
-    final textColor = isDark
-        ? AppColors.textDarkColor
-        : AppColors.textLightColor;
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppCustomAppBar(
-        title: _t('Search', 'بحث'),
+        title: 'search.title'.tr(),
         icon: Icons.search_rounded,
-        bgColor: bgColor,
-        textColor: textColor,
       ),
       body: SafeArea(
         child: Column(
@@ -110,7 +109,7 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                   Expanded(
                     child: AuthTextField(
                       controller: _controller,
-                      hint: _t('Search', 'ابحث'),
+                      hint: 'search.hint'.tr(),
                       prefixIcon: Icons.search,
                       textInputAction: TextInputAction.search,
                       onChanged: context.read<SearchCubit>().updateQuery,
@@ -157,35 +156,36 @@ class _SearchScreenBodyState extends State<_SearchScreenBody> {
                       onSelectQuery: _selectQuery,
                     );
                   }
+
                   if (state.isDebouncing) {
                     return const SizedBox.shrink();
                   }
+
                   if (state.isLoading && state.results.isEmpty) {
                     return Center(
                       child: CircularProgressIndicator(color: primaryColor),
                     );
                   }
+
                   if (state.errorMessage != null && state.results.isEmpty) {
-                    return SearchEmptyState(
-                      icon: Icons.wifi_off_rounded,
-                      title: state.errorMessage!,
-                      subtitle: _t(
-                        'Check your connection and try again.',
-                        'تحقق من اتصالك وحاول مرة أخرى.',
-                      ),
-                      action: _t('Try Again', 'حاول مرة أخرى'),
-                      onAction: () => context.read<SearchCubit>().search(),
+                    return NoInternetWidget(
+                      onRetry: () async {
+                        await context.read<SearchCubit>().search();
+                      },
                     );
                   }
+
                   final results = state.visibleResults;
+
                   if (!state.isLoading && results.isEmpty) {
                     return SearchEmptyState(
                       icon: Icons.manage_search_rounded,
-                      title: _t('No Results Found', 'لا توجد نتائج'),
-                      action: _t('Clear Search', 'مسح البحث'),
+                      title: 'search.no_results'.tr(),
+                      action: 'search.clear_search'.tr(),
                       onAction: _clearQuery,
                     );
                   }
+
                   return SearchResultsView(
                     state: state,
                     results: results,

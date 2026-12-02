@@ -4,8 +4,8 @@ import 'package:sqflite/sqflite.dart';
 
 abstract class AccountSettingsLocalDataSource {
   Future<AccountProfileModel?> getProfile(String userId);
+
   Future<void> saveProfile(AccountProfileModel profile);
-  Future<void> deleteProfile(String userId);
 }
 
 class AccountSettingsLocalDataSourceImpl
@@ -17,33 +17,41 @@ class AccountSettingsLocalDataSourceImpl
   @override
   Future<AccountProfileModel?> getProfile(String userId) async {
     final db = await databaseHelper.database;
+
     final rows = await db.query(
-      DatabaseHelper.accountProfilesTable,
-      where: 'user_id = ?',
+      DatabaseHelper.usersTable,
+      where: 'id = ?',
       whereArgs: [userId],
       limit: 1,
     );
+
     if (rows.isEmpty) return null;
+
     return AccountProfileModel.fromMap(rows.first);
   }
 
   @override
   Future<void> saveProfile(AccountProfileModel profile) async {
     final db = await databaseHelper.database;
-    await db.insert(
-      DatabaseHelper.accountProfilesTable,
-      profile.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
-  }
 
-  @override
-  Future<void> deleteProfile(String userId) async {
-    final db = await databaseHelper.database;
-    await db.delete(
-      DatabaseHelper.accountProfilesTable,
-      where: 'user_id = ?',
-      whereArgs: [userId],
-    );
+    await db.transaction((txn) async {
+      if (profile.localPhotoPath != null) {
+        final updatedRows = await txn.update(
+          DatabaseHelper.usersTable,
+          {'local_photo_path': profile.localPhotoPath},
+          where: 'id = ?',
+          whereArgs: [profile.userId],
+        );
+
+        if (updatedRows == 0) {
+          await txn.insert(DatabaseHelper.usersTable, profile.toMap());
+        }
+      } else {
+        // Create the user row without overwriting an existing photo path.
+        await txn.insert(DatabaseHelper.usersTable, {
+          'id': profile.userId,
+        }, conflictAlgorithm: ConflictAlgorithm.ignore);
+      }
+    });
   }
 }

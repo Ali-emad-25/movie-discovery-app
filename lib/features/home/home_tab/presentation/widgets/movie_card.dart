@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 import 'package:movie_discovery_app/core/utils/auth_dialog_helper.dart';
 import 'package:movie_discovery_app/core/utils/genre_helper.dart';
+import 'package:movie_discovery_app/core/widgets/app_dialog.dart';
 import 'package:movie_discovery_app/core/widgets/app_toast.dart';
 import 'package:movie_discovery_app/features/home/home_tab/domain/entities/movie.dart';
 import 'package:movie_discovery_app/features/library/presentation/view_models/library_cubit.dart';
@@ -43,6 +44,21 @@ class MovieCard extends StatelessWidget {
     }
 
     final wasInWatchlist = cubit.state.isInWatchlist(movie.id, movie.mediaType);
+
+    // Ask for confirmation before removing.
+    if (wasInWatchlist) {
+      final confirmed = await AppDialog.show(
+        context: context,
+        title: 'library.remove_from_watchlist_title'.tr(),
+        message: 'library.remove_from_watchlist_message'.tr(),
+        icon: Icons.bookmark_remove_outlined,
+        confirmText: 'common.remove'.tr(),
+        cancelText: 'common.cancel'.tr(),
+        isDestructive: true,
+      );
+
+      if (!context.mounted || confirmed != true) return;
+    }
 
     final success = await cubit.toggleWatchlist(movie);
 
@@ -167,8 +183,8 @@ class MovieCard extends StatelessWidget {
                         return GestureDetector(
                           onTap: () => _toggleBookmark(context),
                           child: Container(
-                            width: 28.r,
-                            height: 28.r,
+                            width: 35.r,
+                            height: 35.r,
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.7),
                               shape: BoxShape.circle,
@@ -180,7 +196,7 @@ class MovieCard extends StatelessWidget {
                               isBookmarked
                                   ? Icons.bookmark_rounded
                                   : Icons.bookmark_border_rounded,
-                              size: 16.sp,
+                              size: 18.sp,
                               color: isBookmarked
                                   ? AppColors.primaryColor
                                   : Colors.white,
