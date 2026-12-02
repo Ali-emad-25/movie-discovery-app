@@ -1,4 +1,7 @@
-# 🎬 MovieVerse
+<h1 align="center">
+  <img src="assets/images/logo.png" width="45" height="45" alt="MovieVerse Logo" />
+  MovieVerse
+</h1>
 
 ### Discover. Explore. Save.
 
@@ -103,22 +106,15 @@ lib/
 
 ---
 
-## 📸 Screenshots
+## 📱 Screenshots
 
-Add screenshots of the application inside the `screenshots/` directory, then update the image paths
-below.
+|             Home              |               Discover                |               Library               |               Profile                |
+|:-----------------------------:|:-------------------------------------:|:-----------------------------------:|:------------------------------------:|
+| ![Home](screenshots/home.png) | ![Discover](screenshots/discover.png) | ![Library](screenshots/library.png) | ![Profile](screenshots/profile.png)) |
 
-| Home | Discover |
-|------|----------|
-|      |          |
-
-| Search | Movie Details |
-|--------|---------------|
-|        |               |
-
-| Library | Profile |
-|---------|---------|
-|         |         |
+|                  Movie Details                  |                 Cast Details                  |              Search               |
+|:-----------------------------------------------:|:---------------------------------------------:|:---------------------------------:|
+| ![Movie Details](screenshots/movie_details.png) | ![Cast Details](screenshots/cast_details.png) | ![Search](screenshots/search.png) |
 
 ---
 
@@ -225,6 +221,6 @@ TMDB.
 
 ---
 
-\<p align="center">
-&#x20; Made with ❤️ using Flutter
-\</p>
+<p align="center">
+  Made with ❤️ using Flutter
+</p>
