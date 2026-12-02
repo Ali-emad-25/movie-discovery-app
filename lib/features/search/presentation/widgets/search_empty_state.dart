@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movie_discovery_app/core/utils/app_colors.dart';
 
-class SearchEmptyState extends StatelessWidget {
+class SearchEmptyState extends StatefulWidget {
   final IconData icon;
   final String title;
   final String? subtitle;
@@ -19,87 +19,128 @@ class SearchEmptyState extends StatelessWidget {
   });
 
   @override
+  State<SearchEmptyState> createState() => _SearchEmptyStateState();
+}
+
+class _SearchEmptyStateState extends State<SearchEmptyState>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _floatAnim;
+  late final Animation<double> _pulseAnim;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )
+      ..repeat(reverse: true);
+
+    _floatAnim = Tween<double>(
+      begin: -6,
+      end: 6,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+
+    _pulseAnim = Tween<double>(
+      begin: 0.92,
+      end: 1.08,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryColor = isDark
-        ? AppColors.primaryTextDarkColor
-        : AppColors.primaryColor;
-    final fieldColor = isDark
-        ? AppColors.fieldDarkColor
-        : AppColors.fieldLightColor;
-    final textColor = isDark
-        ? AppColors.textDarkColor
-        : AppColors.textLightColor;
-    final secondaryColor = isDark
-        ? AppColors.secondaryTextDarkColor
-        : AppColors.secondaryTextLightColor;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 34.w),
+        padding: EdgeInsets.symmetric(horizontal: 32.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 112.r,
-                  height: 112.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: primaryColor.withValues(alpha: .16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: primaryColor.withValues(alpha: .26),
-                        blurRadius: 34,
-                        spreadRadius: 5,
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Transform.translate(
+                  offset: Offset(0, _floatAnim.value),
+                  child: Transform.scale(scale: _pulseAnim.value, child: child),
+                );
+              },
+              child: Container(
+                width: 88.r,
+                height: 88.r,
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primaryColor.withValues(
+                        alpha: 0.18 + (_controller.value * 0.12),
                       ),
-                    ],
-                  ),
-                  child: Icon(icon, color: primaryColor, size: 38.sp),
-                ),
-                SizedBox(height: 38.h),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w700,
+                      blurRadius: 30 + (_controller.value * 12),
+                      spreadRadius: 5 + (_controller.value * 4),
+                    ),
+                  ],
+                  shape: BoxShape.circle,
+                  color: AppColors.primaryColor.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: AppColors.primaryColor.withValues(alpha: 0.3),
+                    width: 1.5,
                   ),
                 ),
-              ],
+                child: Icon(
+                  widget.icon,
+                  size: 40.sp,
+                  color: AppColors.primaryColor,
+                ),
+              ),
             ),
-            if (subtitle != null) ...[
-              SizedBox(height: 8.h),
+
+            SizedBox(height: 25.h),
+
+            Text(
+              widget.title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20
+              ),
+            ),
+
+            if (widget.subtitle != null) ...[
+              SizedBox(height: 10.h),
               Text(
-                subtitle!,
+                widget.subtitle!,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: secondaryColor, fontSize: 10.sp),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                  height: 1.5,
+                ),
               ),
             ],
-            if (action != null && onAction != null) ...[
-              SizedBox(height: 12.h),
-              TextButton.icon(
-                onPressed: onAction,
-                icon: Icon(
-                  Icons.refresh_rounded,
-                  size: 18.sp,
-                  color: primaryColor,
-                ),
-                label: Text(
-                  action!,
-                  style: TextStyle(color: primaryColor, fontSize: 13.sp),
-                ),
-                style: TextButton.styleFrom(
-                  backgroundColor: fieldColor,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 30.w,
-                    vertical: 15.h,
+
+            if (widget.action != null && widget.onAction != null) ...[
+              SizedBox(height: 28.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: widget.onAction,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(widget.action!),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    padding: EdgeInsets.symmetric(vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(50.r),
+                    ),
                   ),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
             ],
