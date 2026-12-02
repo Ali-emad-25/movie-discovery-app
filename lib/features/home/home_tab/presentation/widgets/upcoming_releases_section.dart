@@ -73,16 +73,19 @@ class _UpcomingCard extends StatelessWidget {
       posterPath: movie.posterPath,
       releaseDate: movie.releaseDate,
       notificationTitle:
-          '${movie.title} — ${'notifications.reminder_title'.tr()}',
+      '${movie.title} — ${'notifications.reminder_title'.tr()}',
       notificationBody: 'notifications.reminder_body'.tr(),
     );
 
-    if (added == null) return;
+    if (!context.mounted || added == null) return;
 
     if (added) {
       AppToast.success(context, message: 'home.reminder_set'.tr());
     } else {
-      AppToast.error(context, message: 'notifications.reminder_cancelled'.tr());
+      AppToast.error(
+        context,
+        message: 'notifications.reminder_cancelled'.tr(),
+      );
     }
   }
 
