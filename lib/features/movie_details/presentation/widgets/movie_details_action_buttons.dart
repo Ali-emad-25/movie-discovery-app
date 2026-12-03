@@ -175,12 +175,11 @@ class _MovieDetailsActionButtonsState extends State<MovieDetailsActionButtons> {
       return;
     }
 
-    // تأكيد قبل إلغاء التقييم
     if (_isRated) {
       final confirmed = await AppDialog.show(
         context: context,
-        title: 'movie_details.remove_rating_title'.tr(),
-        message: 'movie_details.remove_rating_message'.tr(),
+        title: 'library.remove_rating_title'.tr(),
+        message: 'library.remove_rating_message'.tr(),
         icon: Icons.star_outline_rounded,
         confirmText: 'common.remove'.tr(),
         cancelText: 'common.cancel'.tr(),

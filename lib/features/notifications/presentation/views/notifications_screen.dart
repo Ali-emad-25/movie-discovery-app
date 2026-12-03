@@ -30,6 +30,25 @@ class NotificationsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDeleteReminder(
+    BuildContext context,
+    MovieReminder reminder,
+  ) async {
+    final confirmed = await AppDialog.show(
+      context: context,
+      title: 'notifications.delete_title'.tr(),
+      message: 'notifications.delete_message'.tr(),
+      confirmText: 'notifications.delete'.tr(),
+      cancelText: 'notifications.cancel'.tr(),
+      icon: Icons.delete_outline_rounded,
+      isDestructive: true,
+    );
+
+    if (confirmed == true && context.mounted) {
+      context.read<NotificationsCubit>().cancelReminder(reminder.movieId);
+    }
+  }
+
   Future<void> _pickCustomTime(
     BuildContext context,
     MovieReminder reminder,
@@ -242,9 +261,8 @@ class NotificationsScreen extends StatelessWidget {
                         borderColor: borderColor,
                         textColor: textColor,
                         secondaryColor: secondaryColor,
-                        onDismissed: () => context
-                            .read<NotificationsCubit>()
-                            .cancelReminder(reminder.movieId),
+                        onDelete: () =>
+                            _confirmDeleteReminder(context, reminder),
 
                         onViewMovie: () => Navigator.pushNamed(
                           context,
@@ -446,7 +464,7 @@ class _ReminderFeedCard extends StatelessWidget {
   final Color borderColor;
   final Color textColor;
   final Color secondaryColor;
-  final VoidCallback onDismissed;
+  final VoidCallback onDelete;
   final VoidCallback onViewMovie;
   final VoidCallback onPickTime;
 
@@ -457,7 +475,7 @@ class _ReminderFeedCard extends StatelessWidget {
     required this.borderColor,
     required this.textColor,
     required this.secondaryColor,
-    required this.onDismissed,
+    required this.onDelete,
     required this.onViewMovie,
     required this.onPickTime,
   });
@@ -472,7 +490,10 @@ class _ReminderFeedCard extends StatelessWidget {
     return Dismissible(
       key: ValueKey(reminder.movieId),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) => onDismissed(),
+      confirmDismiss: (_) async {
+        onDelete();
+        return false;
+      },
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
         padding: EdgeInsetsDirectional.only(end: 20.w),
@@ -565,7 +586,7 @@ class _ReminderFeedCard extends StatelessWidget {
                         ),
                       ),
                       GestureDetector(
-                        onTap: onDismissed,
+                        onTap: onDelete,
                         child: Icon(
                           Icons.delete_outline_rounded,
                           size: 18.sp,
