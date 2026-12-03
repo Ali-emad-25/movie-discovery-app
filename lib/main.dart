@@ -99,7 +99,6 @@ class _MyAppState extends State<MyApp> {
           providers: [
             BlocProvider(create: (_) => getIt<AuthCubit>()),
 
-            // لا تحمّل التذكيرات هنا قبل تحديد المستخدم الحالي.
             BlocProvider(create: (_) => getIt<NotificationsCubit>()),
 
             BlocProvider(create: (_) => getIt<LibraryCubit>()),
