@@ -1,0 +1,15 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
+class ApiConstants {
+  ApiConstants._();
+
+  static const String baseUrl = 'https://api.themoviedb.org/3/';
+  static const String imageBaseUrlW500 = 'https://image.tmdb.org/t/p/w500';
+  static const String imageBaseUrlOriginal =
+      'https://image.tmdb.org/t/p/original';
+
+  static String get tmdbToken => dotenv.env['TMDB_ACCESS_TOKEN'] ?? '';
+
+  static const Duration connectTimeout = Duration(seconds: 15);
+  static const Duration receiveTimeout = Duration(seconds: 15);
+}
