@@ -5,6 +5,10 @@ import 'package:movie_discovery_app/features/auth/data/data_sources/auth_remote_
 class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final FirebaseAuth firebaseAuth;
   final GoogleSignIn googleSignIn = GoogleSignIn.instance;
+
+  static const String _serverClientId =
+      '1020826971149-tdhlik17rq4db593l39ea1s5bbto6cp9.apps.googleusercontent.com';
+
   Future<void>? _googleSignInInitialization;
 
   AuthRemoteDataSourceImpl(this.firebaseAuth);
@@ -80,6 +84,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   Future<User> _reauthenticateWithPassword(String password) async {
     final user = firebaseAuth.currentUser;
+
     if (user == null || user.email == null) {
       throw FirebaseAuthException(code: 'user-not-found');
     }
@@ -87,6 +92,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     final supportsPassword = user.providerData.any(
       (provider) => provider.providerId == EmailAuthProvider.PROVIDER_ID,
     );
+
     if (!supportsPassword) {
       throw FirebaseAuthException(code: 'password-sign-in-required');
     }
@@ -94,6 +100,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     await user.reauthenticateWithCredential(
       EmailAuthProvider.credential(email: user.email!, password: password),
     );
+
     return user;
   }
 
@@ -120,11 +127,13 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   @override
   Future<UserCredential> signInWithGoogle() async {
-    _googleSignInInitialization ??= googleSignIn.initialize();
+    _googleSignInInitialization ??= googleSignIn.initialize(
+      serverClientId: _serverClientId,
+    );
+
     await _googleSignInInitialization;
 
     final googleUser = await googleSignIn.authenticate();
-
     final googleAuth = googleUser.authentication;
 
     final credential = GoogleAuthProvider.credential(

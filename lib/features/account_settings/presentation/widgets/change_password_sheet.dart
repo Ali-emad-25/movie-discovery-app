@@ -197,22 +197,13 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
                         SizedBox(height: 8.h),
                         SizedBox(
                           height: 48.h,
-                          child: FilledButton.tonal(
+                          child: TextButton(
                             onPressed: state.isBusy
                                 ? null
                                 : () => Navigator.pop(context),
                             style: FilledButton.styleFrom(
-                              backgroundColor: isDark
-                                  ? AppColors.cardDarkColor
-                                  : AppColors.borderLightColor,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(30),
-                                side: BorderSide(
-                                  width: 1,
-                                  color: isDark
-                                      ? AppColors.borderDarkColor
-                                      : AppColors.borderLightColor,
-                                ),
                               ),
                             ),
                             child: Text(
